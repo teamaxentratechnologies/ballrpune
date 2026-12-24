@@ -1,0 +1,16 @@
+{
+  "name": "ballr-pune",
+  "private": true,
+  "version": "4.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve .",
+    "serve": "npx serve .",
+    "lint": "node --check js/config.js && node --check js/animations.js && node --check js/main.js",
+    "build": "node --check js/config.js && node --check js/animations.js && node --check js/main.js"
+  },
+  "dependencies": {
+    "serve": "^14.2.8"
+  }
+}

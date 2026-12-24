@@ -1,0 +1,10 @@
+# BALLR Pune — Unofficial Client Demonstration (Axentra Technologies)
+# Search engine crawling and indexing remain disabled until written brand approval.
+#
+# SECURITY NOTE: robots.txt and <meta name="robots" content="noindex, nofollow, noarchive">
+# are voluntary crawler instructions only—not access control, authentication, or privacy.
+# Protect staging deployments with platform authentication or private access rules if needed.
+
+User-agent: *
+Disallow: /
+

@@ -1,0 +1,1438 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Demo Protection: voluntary crawler directives only (not access control or authentication) -->
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="googlebot" content="noindex, nofollow" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <title>BALLR Pune — Unofficial Concept Demo (Kalyani Nagar)</title>
+    <meta
+      name="description"
+      content="Unofficial BALLR Pune concept demonstration by Axentra Technologies featuring Kalyani Nagar nightlife, gallery, and VIP concierge enquiry flows."
+    />
+
+    <!-- Social Image Pending: configure a self-hosted, crawler-accessible 1200x630 JPG (< 300 KB) in js/config.js (SITE_ASSETS.ogImageUrl) before launch. Google Drive links are not reliably fetched by WhatsApp/Instagram crawlers. -->
+
+    <!-- Open Graph (Unofficial Demonstration Metadata) -->
+    <meta property="og:title" content="BALLR Pune — Unofficial Concept Demo (Kalyani Nagar)" />
+    <meta
+      property="og:description"
+      content="Unofficial BALLR Pune concept demonstration by Axentra Technologies featuring Kalyani Nagar nightlife, gallery, and VIP concierge enquiry flows."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BALLR Pune (Concept Demo)" />
+    <meta property="og:locale" content="en_IN" />
+
+    <!-- Twitter / X Card (Defaults to 'summary' while 1200x630 og:image is pending) -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="BALLR Pune — Unofficial Concept Demo (Kalyani Nagar)" />
+    <meta
+      name="twitter:description"
+      content="Unofficial BALLR Pune concept demonstration by Axentra Technologies featuring Kalyani Nagar nightlife, gallery, and VIP concierge enquiry flows."
+    />
+    <meta name="theme-color" content="#050505" />
+
+    <!-- Prototype Favicons (overridable by self-hosted SITE_ASSETS icons in js/config.js) -->
+    <link
+      rel="icon"
+      type="image/jpeg"
+      href="https://lh3.googleusercontent.com/d/1T26Zigs8uqmWWvPLqQYjCznyrcJjR27e=w240"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="https://lh3.googleusercontent.com/d/1T26Zigs8uqmWWvPLqQYjCznyrcJjR27e=w240"
+    />
+
+    <!-- Canonical URL, og:url, approved 1200x630 og:image, and NightClub JSON-LD are intentionally omitted during unofficial demo and gated behind LAUNCH_AUTHORIZATION in js/config.js + js/main.js -->
+
+    <!-- Google Fonts: Anton (Display) & Space Grotesk (Body/UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin />
+    <link rel="preconnect" href="https://drive.usercontent.google.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="https://lh3.googleusercontent.com/d/1ambQIXLFEfYEDEkR6upO9kZA3yyvX4mU=w1200"
+      imagesrcset="https://lh3.googleusercontent.com/d/1ambQIXLFEfYEDEkR6upO9kZA3yyvX4mU=w480 480w, https://lh3.googleusercontent.com/d/1ambQIXLFEfYEDEkR6upO9kZA3yyvX4mU=w800 800w, https://lh3.googleusercontent.com/d/1ambQIXLFEfYEDEkR6upO9kZA3yyvX4mU=w1200 1200w, https://lh3.googleusercontent.com/d/1ambQIXLFEfYEDEkR6upO9kZA3yyvX4mU=w1600 1600w"
+      imagesizes="100vw"
+      fetchpriority="high"
+      referrerpolicy="no-referrer"
+    />
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/animations.css" />
+    <link rel="stylesheet" href="./css/responsive.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- Minimal Scroll Progress Indicator -->
+    <div class="scroll-progress" aria-hidden="true">
+      <span id="scroll-progress-bar" class="scroll-progress__bar"></span>
+    </div>
+
+    <!-- Section 1: Cinematic Preloader -->
+    <div id="preloader" class="preloader" role="status" aria-label="Entering BALLR Pune">
+      <div class="preloader__inner">
+        <div class="preloader__logo-frame">
+          <img
+            id="preloader-logo"
+            src="https://lh3.googleusercontent.com/d/1T26Zigs8uqmWWvPLqQYjCznyrcJjR27e=w240"
+            alt="BALLR Pune Emblem"
+            referrerpolicy="no-referrer"
+            decoding="sync"
+            width="96"
+            height="96"
+          />
+        </div>
+        <p class="preloader__brand">BALLR PUNE</p>
+        <p class="preloader__tagline">Kalyani Nagar · After Dark</p>
+        <div class="preloader__line" aria-hidden="true">
+          <span class="preloader__line-fill"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Floating Navigation -->
+    <header id="site-header" class="site-header">
+      <div class="site-header__inner">
+        <a href="#home" class="brand-lockup" aria-label="BALLR Pune Home">
+          <img
+            id="nav-logo"
+            class="brand-lockup__img brand-lockup__img--header"
+            src="https://lh3.googleusercontent.com/d/1T26Zigs8uqmWWvPLqQYjCznyrcJjR27e=w240"
+            alt="BALLR Pune"
+            referrerpolicy="no-referrer"
+            decoding="async"
+            width="40"
+            height="40"
+          />
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#about" class="site-nav__link">About</a>
+          <a href="#experience" class="site-nav__link">Experience</a>
+          <a href="#events" class="site-nav__link">Events</a>
+          <a href="#hospitality" class="site-nav__link">Hospitality</a>
+          <a href="#gallery" class="site-nav__link">Gallery</a>
+          <a href="#celebrate" class="site-nav__link">Celebrate</a>
+          <a href="#vip" class="site-nav__link">Reserve</a>
+          <a href="#contact" class="site-nav__link">Contact</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="#vip" class="btn btn--vip btn--sm header-actions__cta">Reserve Your Table</a>
+          <button
+            id="mobile-menu-btn"
+            class="menu-toggle"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <span class="menu-toggle__bar"></span>
+            <span class="menu-toggle__bar"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Full-Screen Mobile Navigation Overlay -->
+    <div
+      id="mobile-menu"
+      class="mobile-menu"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Site navigation"
+      aria-hidden="true"
+      inert
+    >
+      <div class="mobile-menu__backdrop"></div>
+      <div class="mobile-menu__content">
+        <div class="mobile-menu__top">
+          <span class="mobile-menu__eyebrow">Kalyani Nagar · Pune</span>
+          <button
+            id="mobile-menu-close"
+            class="mobile-menu__close"
+            type="button"
+            aria-label="Close navigation menu"
+          >
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+
+        <nav class="mobile-menu__links" aria-label="Mobile navigation">
+          <a href="#home" class="mobile-menu__link" style="--menu-i: 0">Home</a>
+          <a href="#about" class="mobile-menu__link" style="--menu-i: 1">About</a>
+          <a href="#experience" class="mobile-menu__link" style="--menu-i: 2">Experience</a>
+          <a href="#events" class="mobile-menu__link" style="--menu-i: 3">Events</a>
+          <a href="#hospitality" class="mobile-menu__link" style="--menu-i: 4">Hospitality</a>
+          <a href="#gallery" class="mobile-menu__link" style="--menu-i: 5">Gallery</a>
+          <a href="#celebrate" class="mobile-menu__link" style="--menu-i: 6">Celebrate</a>
+          <a href="#vip" class="mobile-menu__link" style="--menu-i: 7">Reserve</a>
+          <a href="#contact" class="mobile-menu__link" style="--menu-i: 8">Contact</a>
+        </nav>
+
+        <div class="mobile-menu__footer">
+          <a href="#vip" class="btn btn--vip btn--full">Reserve Your Table</a>
+          <div class="mobile-menu__meta">
+            <a href="tel:+918298295000">+91 82982 95000</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://www.instagram.com/ballr.pune/" target="_blank" rel="noopener noreferrer">
+              Instagram
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main id="main-content">
+      <noscript>
+        <div class="noscript-banner">
+          <div class="container noscript-banner__inner">
+            <p class="noscript-banner__title">BALLR PUNE · KALYANI NAGAR</p>
+            <p class="noscript-banner__copy">
+              Mulik Capital, Opposite Trump Towers, Kalyani Nagar, Pune, Maharashtra 411014, India ·
+              <a href="tel:+918298295000">+91 82982 95000</a> ·
+              <a href="https://wa.me/918298295000" target="_blank" rel="noopener noreferrer">WhatsApp Concierge</a> ·
+              <a href="https://www.instagram.com/ballr.pune/" target="_blank" rel="noopener noreferrer">Instagram</a>
+            </p>
+          </div>
+        </div>
+      </noscript>
+
+      <!-- Section 3: Cinematic Hero -->
+      <section id="home" class="hero" aria-label="BALLR Pune Cinematic Introduction">
+        <div class="hero__media" aria-hidden="true">
+          <img
+            id="hero-fallback-img"
+            class="hero__fallback-img"
+            src="https://lh3.googleusercontent.com/d/1ambQIXLFEfYEDEkR6upO9kZA3yyvX4mU=w1200"
+            srcset="
+              https://lh3.googleusercontent.com/d/1ambQIXLFEfYEDEkR6upO9kZA3yyvX4mU=w480 480w,
+              https://lh3.googleusercontent.com/d/1ambQIXLFEfYEDEkR6upO9kZA3yyvX4mU=w800 800w,
+              https://lh3.googleusercontent.com/d/1ambQIXLFEfYEDEkR6upO9kZA3yyvX4mU=w1200 1200w,
+              https://lh3.googleusercontent.com/d/1ambQIXLFEfYEDEkR6upO9kZA3yyvX4mU=w1600 1600w
+            "
+            sizes="100vw"
+            alt="Inside BALLR Pune main room"
+            referrerpolicy="no-referrer"
+            fetchpriority="high"
+            decoding="async"
+            width="1600"
+            height="1200"
+          />
+          <video
+            id="hero-video"
+            class="hero__video"
+            muted
+            autoplay
+            loop
+            playsinline
+            disablepictureinpicture
+            controlslist="nodownload"
+            preload="none"
+          ></video>
+          <video
+            id="hero-video-secondary"
+            class="hero__video"
+            muted
+            loop
+            playsinline
+            disablepictureinpicture
+            controlslist="nodownload"
+            preload="none"
+          ></video>
+          <div class="hero__scrim"></div>
+        </div>
+
+        <div class="container hero__content">
+          <p class="hero__label hero-reveal" style="--hero-i: 0">PUNE — AFTER DARK</p>
+          <h1 class="hero__title">
+            <span class="text-mask">
+              <span class="text-mask__line hero-line" style="--hero-i: 1">THE NIGHT</span>
+            </span>
+            <span class="text-mask">
+              <span class="text-mask__line hero-line" style="--hero-i: 2">BELONGS</span>
+            </span>
+            <span class="text-mask">
+              <span class="text-mask__line hero-line" style="--hero-i: 3">TO BALLR.</span>
+            </span>
+          </h1>
+          <p class="hero__subtitle hero-reveal" style="--hero-i: 4">
+            Experience nightlife without limits.
+          </p>
+
+          <div class="hero__actions hero-reveal" style="--hero-i: 5">
+            <a href="#vip" class="btn btn--vip">Reserve Your Table</a>
+            <a href="#about" class="btn btn--secondary">Explore BALLR</a>
+          </div>
+        </div>
+
+        <div class="hero__bottom-bar hero-reveal" style="--hero-i: 5">
+          <div class="hero__media-controls">
+            <button
+              id="hero-playback-btn"
+              class="hero__control-btn"
+              type="button"
+              aria-pressed="false"
+              aria-label="Pause background video"
+              hidden
+            >
+              Pause Video
+            </button>
+            <button
+              id="hero-fullscreen-btn"
+              class="hero__audio-btn"
+              type="button"
+              aria-label="Watch the BALLR Pune film in full screen with audio"
+            >
+              Watch the Film
+            </button>
+          </div>
+
+          <a href="#about" class="scroll-cue" aria-label="Scroll to About BALLR">
+            <span class="scroll-cue__text">Scroll</span>
+            <span class="scroll-cue__track" aria-hidden="true">
+              <span class="scroll-cue__thumb"></span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Venue Essential Info Strip -->
+      <div id="venue-info-strip" class="info-strip" role="region" aria-label="Venue Essentials" hidden>
+        <div class="container">
+          <div id="venue-info-strip-grid" class="info-strip__grid">
+            <div class="info-strip__item">
+              <span class="info-strip__label">Age Policy</span>
+              <span class="info-strip__value">Valid government photo ID required. Right of admission reserved.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: About BALLR -->
+      <section id="about" class="section about-section" aria-labelledby="about-heading">
+        <div class="container">
+          <div class="about-grid">
+            <div class="about-copy reveal-on-scroll reveal-left">
+              <p class="section-eyebrow">Mulik Capital · Kalyani Nagar</p>
+              <h2 id="about-heading" class="section-title section-title--xl">
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 0">BEYOND THE</span>
+                </span>
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 1">ORDINARY.</span>
+                </span>
+              </h2>
+              <p class="about-lead">
+                Opposite Trump Towers in Kalyani Nagar, BALLR Pune unites architectural scale with
+                sculpted light and commanding sound.
+              </p>
+              <p class="about-body">
+                Engineered for late-night precision—kinetic main-room production, elevated VIP
+                sightlines, and dedicated table service.
+              </p>
+
+              <div class="about-details">
+                <div class="about-detail">
+                  <span class="about-detail__label">District</span>
+                  <span class="about-detail__value">Kalyani Nagar, Pune</span>
+                </div>
+                <div class="about-detail">
+                  <span class="about-detail__label">Landmark</span>
+                  <span class="about-detail__value">Mulik Capital, Opp. Trump Towers</span>
+                </div>
+                <div class="about-detail">
+                  <span class="about-detail__label">Atmosphere</span>
+                  <span class="about-detail__value">Cinematic Club · VIP Lounge</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="about-visuals reveal-on-scroll reveal-right">
+              <figure class="about-frame about-frame--primary media-frame reveal-curtain">
+                <img
+                  class="media-frame__img parallax-img is-loading"
+                  src="https://lh3.googleusercontent.com/d/1gvZCuMteYdxUNk4EYaPS9nZ6gaQ7MBlK=w800"
+                  srcset="
+                    https://lh3.googleusercontent.com/d/1gvZCuMteYdxUNk4EYaPS9nZ6gaQ7MBlK=w480 480w,
+                    https://lh3.googleusercontent.com/d/1gvZCuMteYdxUNk4EYaPS9nZ6gaQ7MBlK=w800 800w,
+                    https://lh3.googleusercontent.com/d/1gvZCuMteYdxUNk4EYaPS9nZ6gaQ7MBlK=w1200 1200w
+                  "
+                  sizes="(max-width: 1024px) 92vw, 42vw"
+                  alt="Guests celebrating under warm gold and architectural club lighting inside BALLR Pune"
+                  loading="lazy"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                  width="1440"
+                  height="1081"
+                />
+                <figcaption class="about-frame__caption">
+                  Guest Atmosphere · Kalyani Nagar
+                </figcaption>
+              </figure>
+
+              <figure class="about-frame about-frame--secondary media-frame reveal-curtain" style="--reveal-delay: 140ms">
+                <img
+                  class="media-frame__img is-loading"
+                  src="https://lh3.googleusercontent.com/d/1JvXKJDVpxeXVT7PQotJeqomUmh_qx5N3=w800"
+                  srcset="
+                    https://lh3.googleusercontent.com/d/1JvXKJDVpxeXVT7PQotJeqomUmh_qx5N3=w480 480w,
+                    https://lh3.googleusercontent.com/d/1JvXKJDVpxeXVT7PQotJeqomUmh_qx5N3=w800 800w,
+                    https://lh3.googleusercontent.com/d/1JvXKJDVpxeXVT7PQotJeqomUmh_qx5N3=w1200 1200w
+                  "
+                  sizes="(max-width: 1024px) 58vw, 24vw"
+                  alt="Table service and late-night camaraderie among guests at BALLR Pune"
+                  loading="lazy"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                  width="1440"
+                  height="1081"
+                />
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: The BALLR Experience (Editorial Composition) -->
+      <section id="experience" class="section experience-section" aria-labelledby="experience-heading">
+        <div class="container">
+          <header class="section-header reveal-on-scroll">
+            <div>
+              <p class="section-eyebrow">Four Dimensions of the Night</p>
+              <h2 id="experience-heading" class="section-title">
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 0">FEEL THE</span>
+                </span>
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 1">ENERGY.</span>
+                </span>
+              </h2>
+            </div>
+            <p class="section-header__summary">
+              Sound, light, private hospitality, and craft dining—orchestrated as one.
+            </p>
+          </header>
+
+          <div id="experience-grid" class="experience-editorial">
+            <!-- Populated cleanly from js/config.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Events and Entertainment -->
+      <section id="events" class="section events-section" aria-labelledby="events-heading">
+        <div class="container">
+          <!-- This Week at BALLR Strip -->
+          <div id="upcoming-events-block" class="upcoming-block reveal-on-scroll">
+            <div class="upcoming-block__header">
+              <div>
+                <p class="section-eyebrow">Weekly Schedule</p>
+                <h2 id="events-heading" class="upcoming-block__title">THIS WEEK AT BALLR.</h2>
+              </div>
+              <p class="upcoming-block__note">Select a night to pre-fill your VIP request.</p>
+            </div>
+            <div id="upcoming-events-list" class="upcoming-list reveal-on-scroll reveal-stagger">
+              <!-- Populated from UPCOMING_EVENTS in js/config.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7: Food and Hospitality -->
+      <section id="hospitality" class="section hospitality-section" aria-labelledby="hospitality-heading">
+        <div class="container">
+          <div class="hospitality-layout">
+            <div class="hospitality-copy reveal-on-scroll reveal-left">
+              <p class="section-eyebrow">Culinary &amp; Mixology</p>
+              <h2 id="hospitality-heading" class="section-title">
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 0">TASTE THE</span>
+                </span>
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 1">EXTRAORDINARY.</span>
+                </span>
+              </h2>
+              <p class="hospitality-quote">
+                “Refined late-night dining and precision mixology, composed with the same intensity as
+                the music.”
+              </p>
+              <p class="hospitality-body">
+                Small plates curated for bottle-service tables meet theatrical pours from the main
+                bar—balancing bold flavour with seamless hospitality.
+              </p>
+
+              <div class="hospitality-actions">
+                <button
+                  id="open-bartender-btn"
+                  class="btn btn--primary"
+                  type="button"
+                >
+                  Watch Mixology Reel
+                </button>
+                <a href="#vip" class="btn btn--vip-outline">Book Table Service</a>
+              </div>
+            </div>
+
+            <div class="hospitality-media reveal-on-scroll reveal-right">
+              <figure class="hospitality-photo media-frame reveal-curtain">
+                <img
+                  class="media-frame__img is-loading"
+                  src="https://lh3.googleusercontent.com/d/1WBrHC1mKLf6GKEvZl2drf_vWKMcB8dSG=w800"
+                  srcset="
+                    https://lh3.googleusercontent.com/d/1WBrHC1mKLf6GKEvZl2drf_vWKMcB8dSG=w480 480w,
+                    https://lh3.googleusercontent.com/d/1WBrHC1mKLf6GKEvZl2drf_vWKMcB8dSG=w800 800w,
+                    https://lh3.googleusercontent.com/d/1WBrHC1mKLf6GKEvZl2drf_vWKMcB8dSG=w1200 1200w
+                  "
+                  sizes="(max-width: 768px) 92vw, 28vw"
+                  alt="Signature culinary dish presented at BALLR Pune"
+                  loading="lazy"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                  width="1440"
+                  height="1800"
+                />
+                <figcaption class="hospitality-photo__caption">
+                  Culinary Craft · BALLR Kitchen
+                </figcaption>
+              </figure>
+
+              <div class="hospitality-reel">
+                <div class="hospitality-reel__viewport media-frame reveal-curtain" style="--reveal-delay: 140ms">
+                  <img
+                    id="bartender-fallback-img"
+                    class="hospitality-reel__poster media-frame__img is-loading"
+                    src="https://lh3.googleusercontent.com/d/1H8fXma8wSaXYTYpjRt6iC4folbC4MK8X=w800"
+                    srcset="
+                      https://lh3.googleusercontent.com/d/1H8fXma8wSaXYTYpjRt6iC4folbC4MK8X=w480 480w,
+                      https://lh3.googleusercontent.com/d/1H8fXma8wSaXYTYpjRt6iC4folbC4MK8X=w800 800w,
+                      https://lh3.googleusercontent.com/d/1H8fXma8wSaXYTYpjRt6iC4folbC4MK8X=w960 960w
+                    "
+                    sizes="(max-width: 768px) 92vw, 25vw"
+                    alt="BALLR Pune bartender mixology showcase"
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    width="960"
+                    height="720"
+                  />
+                  <video
+                    id="bartender-inline-video"
+                    class="hospitality-reel__video"
+                    muted
+                    loop
+                    playsinline
+                    disablepictureinpicture
+                    controlslist="nodownload"
+                    preload="none"
+                  ></video>
+                  <button
+                    id="bartender-play-overlay"
+                    class="hospitality-reel__trigger"
+                    type="button"
+                    aria-label="Open Bartender Life mixology film in full screen with audio"
+                  >
+                    <span class="play-chip" aria-hidden="true">
+                      <span class="play-chip__icon"></span>
+                      <span>Play Film</span>
+                    </span>
+                    <span class="hospitality-reel__label">Behind the Bar · Full Screen with Audio</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 8: Guest Gallery -->
+      <section id="gallery" class="section gallery-section" aria-labelledby="gallery-heading">
+        <div class="container">
+          <header class="section-header reveal-on-scroll">
+            <div>
+              <p class="section-eyebrow">Community &amp; Atmosphere</p>
+              <h2 id="gallery-heading" class="section-title">
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 0">FACES OF</span>
+                </span>
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 1">BALLR.</span>
+                </span>
+              </h2>
+            </div>
+            <p class="section-header__summary">
+              Authentic moments from the dancefloor, VIP decks, and late-night celebrations.
+            </p>
+          </header>
+
+          <div id="guest-gallery-grid" class="gallery-masonry">
+            <!-- Populated from js/config.js with all 7 verified guest photographs -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 8B: Celebrate at BALLR (Celebration & Corporate Enquiries) -->
+      <section id="celebrate" class="section celebrate-section" aria-labelledby="celebrate-heading">
+        <div class="container">
+          <header class="section-header reveal-on-scroll">
+            <div>
+              <p id="celebrate-eyebrow" class="section-eyebrow section-eyebrow--gold">Celebrate at BALLR</p>
+              <h2 id="celebrate-heading" class="section-title">
+                <span class="text-mask">
+                  <span id="celebrate-heading-line-1" class="text-mask__line heading-line" style="--line-i: 0">
+                    MAKE IT A NIGHT
+                  </span>
+                </span>
+                <span class="text-mask">
+                  <span id="celebrate-heading-line-2" class="text-mask__line heading-line" style="--line-i: 1">
+                    TO REMEMBER.
+                  </span>
+                </span>
+              </h2>
+            </div>
+            <p id="celebrate-summary" class="section-header__summary">
+              Share your occasion details with our concierge desk to request availability and venue
+              options—not a fixed package or confirmed reservation.
+            </p>
+          </header>
+
+          <div id="celebrate-grid" class="celebrate-grid reveal-on-scroll reveal-stagger">
+            <!-- Populated from CELEBRATION_ENQUIRIES.categories in js/config.js -->
+          </div>
+
+          <div id="celebrate-other" class="celebrate-other reveal-on-scroll" hidden>
+            <!-- Non-featured special occasion enquiry strip populated from js/config.js -->
+          </div>
+
+          <p id="celebrate-disclaimer" class="celebrate-disclaimer reveal-on-scroll">
+            Enquiry categories are requests for information and availability only. Submissions do not
+            confirm a booking, package, pricing, or event arrangement.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 9: VIP Reservations -->
+      <section id="vip" class="section vip-section" aria-labelledby="vip-heading">
+        <div class="container">
+          <div class="vip-wrapper">
+            <div class="vip-intro reveal-on-scroll reveal-left">
+              <p class="section-eyebrow section-eyebrow--gold">Private Concierge &amp; Tables</p>
+              <h2 id="vip-heading" class="section-title section-title--gold">
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 0">OWN THE</span>
+                </span>
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 1">NIGHT.</span>
+                </span>
+              </h2>
+              <p id="vip-lead-copy" class="vip-serif-lead">
+                Choose your seating preference and send your details to our concierge desk.
+              </p>
+
+              <!-- Interactive Venue Floor Plan / Seating Zone Selector -->
+              <div id="floor-plan-box" class="floor-plan" aria-label="BALLR Pune VIP seating zone selector">
+                <div class="floor-plan__header">
+                  <div>
+                    <span id="floor-plan-eyebrow" class="floor-plan__eyebrow">Seating Preference</span>
+                    <h3 id="floor-plan-title" class="floor-plan__title">Choose a seating preference</h3>
+                  </div>
+                  <div id="floor-plan-legend" class="floor-plan__legend" aria-hidden="true" hidden>
+                    <span class="floor-plan__legend-item">
+                      <span class="floor-plan__swatch floor-plan__swatch--stage"></span>Stage
+                    </span>
+                    <span class="floor-plan__legend-item">
+                      <span class="floor-plan__swatch floor-plan__swatch--vip"></span>VIP Zone
+                    </span>
+                    <span class="floor-plan__legend-item">
+                      <span class="floor-plan__swatch floor-plan__swatch--selected"></span>Selected
+                    </span>
+                  </div>
+                </div>
+
+                <div id="floor-plan-canvas" class="floor-plan__canvas" hidden>
+                  <svg
+                    id="vip-floor-svg"
+                    class="floor-plan__svg"
+                    viewBox="0 0 640 420"
+                    role="img"
+                    aria-label="BALLR Pune club layout showing DJ stage, dancefloor, Stage-Front tables, West and East VIP Decks, Royal Center Booths, and Mixology Bar Lounge"
+                  >
+                    <!-- Architectural Perimeter & Sightlines -->
+                    <rect x="16" y="16" width="608" height="388" rx="3" class="fp-wall" />
+                    <path d="M220 78 L184 268 M420 78 L456 268 M320 78 L320 280" class="fp-sightline" />
+
+                    <!-- Non-Bookable Landmark: Main Stage & DJ Console -->
+                    <g class="fp-landmark fp-landmark--stage" aria-hidden="true">
+                      <rect x="156" y="34" width="32" height="34" rx="2" class="fp-speaker" />
+                      <rect x="452" y="34" width="32" height="34" rx="2" class="fp-speaker" />
+                      <rect x="200" y="26" width="240" height="50" rx="2" class="fp-stage-box" />
+                      <line x1="212" y1="30" x2="428" y2="30" class="fp-stage-accent" />
+                      <text x="320" y="49" text-anchor="middle" class="fp-label fp-label--stage">
+                        DJ BOOTH &amp; STAGE
+                      </text>
+                      <text x="320" y="65" text-anchor="middle" class="fp-sublabel">
+                        MAIN VISUAL RIG
+                      </text>
+                    </g>
+
+                    <!-- Zone 1: Stage-Front Tables (S1 - S4) -->
+                    <g
+                      class="floor-zone"
+                      data-zone-id="stage-front"
+                      role="button"
+                      tabindex="0"
+                      aria-pressed="false"
+                      aria-label="Select Stage-Front Tables S1 to S4, 4 to 6 guests"
+                    >
+                      <rect x="176" y="90" width="288" height="60" rx="3" class="fp-zone-pulse" aria-hidden="true" />
+                      <rect x="176" y="90" width="288" height="60" rx="3" class="fp-zone-bg" />
+                      <circle cx="218" cy="112" r="9" class="fp-table-node" />
+                      <circle cx="286" cy="112" r="9" class="fp-table-node" />
+                      <circle cx="354" cy="112" r="9" class="fp-table-node" />
+                      <circle cx="422" cy="112" r="9" class="fp-table-node" />
+                      <text x="320" y="139" text-anchor="middle" class="fp-zone-title">
+                        STAGE-FRONT · S1–S4
+                      </text>
+                    </g>
+
+                    <!-- Non-Bookable Landmark: Main Dancefloor -->
+                    <g class="fp-landmark" aria-hidden="true">
+                      <rect x="176" y="164" width="288" height="104" rx="3" class="fp-dancefloor" />
+                      <text x="320" y="213" text-anchor="middle" class="fp-label fp-label--muted">
+                        MAIN DANCEFLOOR
+                      </text>
+                      <text x="320" y="231" text-anchor="middle" class="fp-sublabel">
+                        STANDING &amp; KINETIC LIGHTING
+                      </text>
+                    </g>
+
+                    <!-- Zone 2: West Elevated VIP Deck (W1 - W3) -->
+                    <g
+                      class="floor-zone"
+                      data-zone-id="vip-west"
+                      role="button"
+                      tabindex="0"
+                      aria-pressed="false"
+                      aria-label="Select West VIP Deck W1 to W3, 6 to 10 guests"
+                    >
+                      <rect x="30" y="76" width="128" height="206" rx="3" class="fp-zone-pulse" aria-hidden="true" />
+                      <rect x="30" y="76" width="128" height="206" rx="3" class="fp-zone-bg" />
+                      <rect x="46" y="94" width="96" height="36" rx="2" class="fp-booth-node" />
+                      <rect x="46" y="146" width="96" height="36" rx="2" class="fp-booth-node" />
+                      <rect x="46" y="198" width="96" height="36" rx="2" class="fp-booth-node" />
+                      <text x="94" y="116" text-anchor="middle" class="fp-node-code">W1</text>
+                      <text x="94" y="168" text-anchor="middle" class="fp-node-code">W2</text>
+                      <text x="94" y="220" text-anchor="middle" class="fp-node-code">W3</text>
+                      <text x="94" y="262" text-anchor="middle" class="fp-zone-title">
+                        WEST VIP DECK
+                      </text>
+                    </g>
+
+                    <!-- Zone 3: East Elevated VIP Deck (E1 - E3) -->
+                    <g
+                      class="floor-zone"
+                      data-zone-id="vip-east"
+                      role="button"
+                      tabindex="0"
+                      aria-pressed="false"
+                      aria-label="Select East VIP Deck E1 to E3, 6 to 10 guests"
+                    >
+                      <rect x="482" y="76" width="128" height="206" rx="3" class="fp-zone-pulse" aria-hidden="true" />
+                      <rect x="482" y="76" width="128" height="206" rx="3" class="fp-zone-bg" />
+                      <rect x="498" y="94" width="96" height="36" rx="2" class="fp-booth-node" />
+                      <rect x="498" y="146" width="96" height="36" rx="2" class="fp-booth-node" />
+                      <rect x="498" y="198" width="96" height="36" rx="2" class="fp-booth-node" />
+                      <text x="546" y="116" text-anchor="middle" class="fp-node-code">E1</text>
+                      <text x="546" y="168" text-anchor="middle" class="fp-node-code">E2</text>
+                      <text x="546" y="220" text-anchor="middle" class="fp-node-code">E3</text>
+                      <text x="546" y="262" text-anchor="middle" class="fp-zone-title">
+                        EAST VIP DECK
+                      </text>
+                    </g>
+
+                    <!-- Zone 4: Royal Center Booths (R1 - R2) -->
+                    <g
+                      class="floor-zone"
+                      data-zone-id="royal-lounge"
+                      role="button"
+                      tabindex="0"
+                      aria-pressed="false"
+                      aria-label="Select Royal Center Booths R1 to R2, 8 to 14 guests"
+                    >
+                      <rect x="176" y="282" width="288" height="66" rx="3" class="fp-zone-pulse" aria-hidden="true" />
+                      <rect x="176" y="282" width="288" height="66" rx="3" class="fp-zone-bg" />
+                      <rect x="194" y="294" width="114" height="30" rx="2" class="fp-booth-node" />
+                      <rect x="332" y="294" width="114" height="30" rx="2" class="fp-booth-node" />
+                      <text x="251" y="313" text-anchor="middle" class="fp-node-code">ROYAL R1</text>
+                      <text x="389" y="313" text-anchor="middle" class="fp-node-code">ROYAL R2</text>
+                      <text x="320" y="340" text-anchor="middle" class="fp-zone-title">
+                        ROYAL CENTER BOOTHS
+                      </text>
+                    </g>
+
+                    <!-- Zone 5: Mixology Bar Lounge (B1 - B4) -->
+                    <g
+                      class="floor-zone"
+                      data-zone-id="bar-lounge"
+                      role="button"
+                      tabindex="0"
+                      aria-pressed="false"
+                      aria-label="Select Mixology Bar Lounge B1 to B4, 2 to 6 guests"
+                    >
+                      <rect x="30" y="296" width="132" height="92" rx="3" class="fp-zone-pulse" aria-hidden="true" />
+                      <rect x="30" y="296" width="132" height="92" rx="3" class="fp-zone-bg" />
+                      <circle cx="64" cy="322" r="9" class="fp-table-node" />
+                      <circle cx="128" cy="322" r="9" class="fp-table-node" />
+                      <circle cx="64" cy="352" r="9" class="fp-table-node" />
+                      <circle cx="128" cy="352" r="9" class="fp-table-node" />
+                      <text x="96" y="378" text-anchor="middle" class="fp-zone-title">
+                        BAR LOUNGE · B1–B4
+                      </text>
+                    </g>
+
+                    <!-- Non-Bookable Landmark: Main Cocktail Bar & Entrance -->
+                    <g class="fp-landmark" aria-hidden="true">
+                      <rect x="478" y="296" width="132" height="92" rx="3" class="fp-bar-box" />
+                      <path d="M494 316 H594 V354 H494" class="fp-bar-counter" />
+                      <text x="544" y="340" text-anchor="middle" class="fp-label fp-label--gold">
+                        MAIN BAR
+                      </text>
+                      <text x="544" y="374" text-anchor="middle" class="fp-sublabel">
+                        MIXOLOGY COUNTER
+                      </text>
+                    </g>
+
+                    <!-- Bottom Entrance Landmark -->
+                    <g class="fp-landmark" aria-hidden="true">
+                      <line x1="256" y1="404" x2="384" y2="404" class="fp-entrance-line" />
+                      <text x="320" y="388" text-anchor="middle" class="fp-sublabel">
+                        ▲ MAIN ENTRANCE · HOST DESK
+                      </text>
+                    </g>
+                  </svg>
+                </div>
+
+                <!-- Accessible Quick-Tap Zone Selector Pills -->
+                <div id="floor-zone-buttons" class="floor-plan__chips" role="group" aria-label="Quick select VIP table zone">
+                  <!-- Populated from VIP_FLOOR_ZONES in js/config.js -->
+                </div>
+
+                <!-- Selected Zone Live Readout -->
+                <div id="floor-zone-details" class="floor-plan__details" aria-live="polite">
+                  <div class="floor-plan__details-top">
+                    <div>
+                      <span id="zone-detail-kicker" class="floor-plan__details-kicker">No Zone Selected</span>
+                      <h4 id="zone-detail-title" class="floor-plan__details-title">
+                        Select any zone above to lock your preference
+                      </h4>
+                    </div>
+                    <button id="zone-clear-btn" type="button" class="floor-plan__clear" hidden>
+                      Clear
+                    </button>
+                  </div>
+                  <p id="zone-detail-meta" class="floor-plan__details-meta">
+                    Compare VIP Deck, Group Table, or Bar Lounge seating before sending your
+                    concierge request.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="vip-form-panel reveal-on-scroll reveal-right">
+              <div class="vip-form-panel__header">
+                <p class="vip-form-panel__eyebrow">Concierge Enquiry Desk</p>
+                <p class="vip-form-panel__sub">
+                  Submit your details to prepare a WhatsApp enquiry. Availability and confirmation
+                  depend directly on BALLR Pune management.
+                </p>
+              </div>
+
+              <form id="vip-form" class="vip-form" novalidate>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="guest-name" class="form-label">Full Name</label>
+                    <input
+                      id="guest-name"
+                      name="guestName"
+                      type="text"
+                      class="form-input"
+                      placeholder="Enter your full name"
+                      autocomplete="name"
+                      autocapitalize="words"
+                      aria-describedby="error-guest-name"
+                      required
+                    />
+                    <span class="form-error" id="error-guest-name" aria-live="polite"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="guest-phone" class="form-label">Phone Number</label>
+                    <input
+                      id="guest-phone"
+                      name="guestPhone"
+                      type="tel"
+                      inputmode="tel"
+                      autocomplete="tel"
+                      class="form-input"
+                      placeholder="+91 98XXX XXXXX"
+                      aria-describedby="error-guest-phone"
+                      required
+                    />
+                    <span class="form-error" id="error-guest-phone" aria-live="polite"></span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="preferred-date" class="form-label">Preferred Date</label>
+                    <input
+                      id="preferred-date"
+                      name="preferredDate"
+                      type="date"
+                      class="form-input"
+                      aria-describedby="error-preferred-date"
+                      required
+                    />
+                    <span class="form-error" id="error-preferred-date" aria-live="polite"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="arrival-time" class="form-label">Preferred Arrival Time</label>
+                    <select
+                      id="arrival-time"
+                      name="arrivalTime"
+                      class="form-input form-select"
+                      aria-describedby="error-arrival-time"
+                      required
+                    >
+                      <option value="">Select arrival time</option>
+                      <option value="9:00 PM">9:00 PM</option>
+                      <option value="9:30 PM">9:30 PM</option>
+                      <option value="10:00 PM">10:00 PM</option>
+                      <option value="10:30 PM">10:30 PM</option>
+                      <option value="11:00 PM">11:00 PM</option>
+                      <option value="11:30 PM">11:30 PM</option>
+                      <option value="12:00 AM">12:00 AM</option>
+                    </select>
+                    <span class="form-error" id="error-arrival-time" aria-live="polite"></span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="guest-count" class="form-label">Number of Guests</label>
+                    <input
+                      id="guest-count"
+                      name="guestCount"
+                      type="number"
+                      inputmode="numeric"
+                      pattern="[0-9]*"
+                      min="1"
+                      step="1"
+                      class="form-input"
+                      placeholder="e.g. 6"
+                      aria-describedby="error-guest-count"
+                      required
+                    />
+                    <span class="form-error" id="error-guest-count" aria-live="polite"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="reservation-type" class="form-label">Enquiry Category</label>
+                    <select
+                      id="reservation-type"
+                      name="reservationType"
+                      class="form-input form-select"
+                      aria-describedby="error-reservation-type"
+                      required
+                    >
+                      <option value="">Select enquiry category</option>
+                      <option value="VIP Table">VIP Table</option>
+                      <option value="Couple Entry">Couple Entry</option>
+                      <option value="Group Table">Group Table</option>
+                      <option value="General Enquiry">General Enquiry</option>
+                      <optgroup id="celebration-type-group" label="Celebration &amp; Corporate Enquiries">
+                        <option value="Birthday Celebration">Birthday Celebration</option>
+                        <option value="Private Party">Private Party</option>
+                        <option value="Corporate Gathering">Corporate Gathering</option>
+                        <option value="Other Special Occasion">Other Special Occasion</option>
+                      </optgroup>
+                    </select>
+                    <span class="form-error" id="error-reservation-type" aria-live="polite"></span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="table-zone" class="form-label">Seating Preference (Optional)</label>
+                  <select id="table-zone" name="tableZone" class="form-input form-select">
+                    <option value="">Any / Concierge Recommendation</option>
+                    <option value="vip-deck">VIP Deck</option>
+                    <option value="group-table">Group Table</option>
+                    <option value="bar-lounge">Bar Lounge</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label id="guest-message-label" for="guest-message" class="form-label">
+                    Additional Requirements (Optional)
+                  </label>
+                  <textarea
+                    id="guest-message"
+                    name="guestMessage"
+                    rows="3"
+                    class="form-input form-textarea"
+                    placeholder="Occasion details, seating preference, or additional requirements"
+                  ></textarea>
+                </div>
+
+                <div class="vip-form__submit-wrap">
+                  <button id="vip-submit-btn" type="submit" class="btn btn--vip btn--full">
+                    Continue to WhatsApp Enquiry
+                  </button>
+                  <p id="vip-form-note" class="vip-form__note">
+                    Request for information only — does not confirm a reservation. Prepares a
+                    formatted message for WhatsApp (+91 82982 95000); nothing is sent automatically.
+                  </p>
+                </div>
+              </form>
+
+              <div id="vip-handoff" class="vip-handoff" hidden aria-live="polite">
+                <p id="vip-handoff-eyebrow" class="vip-handoff__eyebrow">
+                  Enquiry Preview · Not Yet Confirmed
+                </p>
+                <p id="vip-handoff-notice" class="vip-handoff__notice">
+                  Review your message below and tap Open WhatsApp to Send. Availability and
+                  confirmation depend on the venue.
+                </p>
+                <div class="vip-handoff__preview">
+                  <p class="vip-handoff__summary" id="vip-handoff-text"></p>
+                </div>
+                <div class="vip-handoff__actions">
+                  <a
+                    id="vip-whatsapp-link"
+                    href="https://wa.me/918298295000"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn--vip"
+                  >
+                    Open WhatsApp to Send
+                  </a>
+                  <button id="vip-reset-btn" type="button" class="btn btn--secondary">
+                    Edit Details
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vip-standards reveal-on-scroll reveal-stagger">
+            <div class="vip-standard stagger-item" style="--stagger-i: 0">
+              <span class="vip-standard__index">01</span>
+              <div>
+                <h3 class="vip-standard__title">Dedicated VIP Decks</h3>
+                <p class="vip-standard__text">Elevated seating with direct main-stage sightlines.</p>
+              </div>
+            </div>
+            <div class="vip-standard stagger-item" style="--stagger-i: 1">
+              <span class="vip-standard__index">02</span>
+              <div>
+                <h3 class="vip-standard__title">Curated Bottle Service</h3>
+                <p class="vip-standard__text">Personal host coordination for groups and celebrations.</p>
+              </div>
+            </div>
+            <div class="vip-standard stagger-item" style="--stagger-i: 2">
+              <span class="vip-standard__index">03</span>
+              <div>
+                <h3 class="vip-standard__title">Direct WhatsApp Desk</h3>
+                <p class="vip-standard__text">Instant formatted enquiry without intermediaries.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 9B: Frequently Asked Questions -->
+      <section id="faq" class="section faq-section" aria-labelledby="faq-heading">
+        <div class="container">
+          <header class="section-header reveal-on-scroll">
+            <div>
+              <p class="section-eyebrow">Guest Information</p>
+              <h2 id="faq-heading" class="section-title">
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 0">FREQUENTLY</span>
+                </span>
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 1">ASKED.</span>
+                </span>
+              </h2>
+            </div>
+            <p class="section-header__summary">
+              Essential venue guidelines for your evening at BALLR Pune.
+            </p>
+          </header>
+
+          <div id="faq-list" class="faq-list">
+            <!-- Populated from FAQ_ITEMS in js/config.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 10: Contact and Location -->
+      <section id="contact" class="section contact-section" aria-labelledby="contact-heading">
+        <div class="container">
+          <header class="section-header reveal-on-scroll">
+            <div>
+              <p class="section-eyebrow">Visit &amp; Connect</p>
+              <h2 id="contact-heading" class="section-title">
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 0">THE NIGHT</span>
+                </span>
+                <span class="text-mask">
+                  <span class="text-mask__line heading-line" style="--line-i: 1">STARTS HERE.</span>
+                </span>
+              </h2>
+            </div>
+          </header>
+
+          <div class="contact-grid reveal-on-scroll reveal-stagger">
+            <div class="contact-card stagger-item" style="--stagger-i: 0">
+              <span class="contact-card__label">Address</span>
+              <p class="contact-card__value">
+                Mulik Capital, Opposite Trump Towers,<br />
+                Kalyani Nagar, Pune, Maharashtra 411014, India
+              </p>
+              <a
+                href="https://maps.app.goo.gl/ZrEFcSydBFXuTVes8"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-card__link"
+              >
+                <span>Open in Google Maps</span>
+                <span class="contact-card__arrow" aria-hidden="true">&#8594;</span>
+              </a>
+            </div>
+
+            <div class="contact-card stagger-item" style="--stagger-i: 1">
+              <span class="contact-card__label">Phone &amp; WhatsApp</span>
+              <p class="contact-card__value contact-card__value--large">
+                <a href="tel:+918298295000">+91 82982 95000</a>
+              </p>
+              <div class="contact-card__links">
+                <a
+                  href="https://wa.me/918298295000"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="contact-card__link"
+                >
+                  <span>Message on WhatsApp</span>
+                  <span class="contact-card__arrow" aria-hidden="true">&#8594;</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="contact-card stagger-item" style="--stagger-i: 2">
+              <span class="contact-card__label">Official Channels</span>
+              <p class="contact-card__value">
+                Event announcements, reels, and updates across BALLR Pune’s official channels.
+              </p>
+              <div class="contact-card__links">
+                <a
+                  href="https://www.instagram.com/ballr.pune/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="contact-card__link"
+                >
+                  <span>Instagram (@ballr.pune)</span>
+                  <span class="contact-card__arrow" aria-hidden="true">&#8594;</span>
+                </a>
+                <a
+                  href="https://linktr.ee/Ballr.Pune"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="contact-card__link"
+                  data-linktree-link
+                  hidden
+                >
+                  <span>Linktree Directory</span>
+                  <span class="contact-card__arrow" aria-hidden="true">&#8594;</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-map reveal-on-scroll">
+            <iframe
+              id="contact-map-frame"
+              class="contact-map__frame"
+              title="BALLR Pune location map — Mulik Capital, Kalyani Nagar"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+              hidden
+            ></iframe>
+            <div id="contact-map-fallback" class="contact-map__fallback">
+              <div class="contact-map__fallback-copy">
+                <span class="contact-map__fallback-eyebrow">Venue Location</span>
+                <h3 class="contact-map__fallback-title">BALLR Pune · Kalyani Nagar</h3>
+                <p id="contact-map-address" class="contact-map__fallback-address">
+                  Mulik Capital, Opposite Trump Towers, Kalyani Nagar, Pune, Maharashtra 411014, India
+                </p>
+              </div>
+              <a
+                id="contact-map-directions"
+                href="https://maps.app.goo.gl/ZrEFcSydBFXuTVes8"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn--primary"
+              >
+                Open in Google Maps
+              </a>
+            </div>
+            <div id="contact-map-bar" class="contact-map__bar" hidden>
+              <p class="contact-map__caption">
+                Ballr - Pune · Mulik Capital, Opposite Trump Towers, Kalyani Nagar
+              </p>
+              <a
+                href="https://maps.app.goo.gl/ZrEFcSydBFXuTVes8"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-map__cta"
+              >
+                <span>Open in Google Maps</span>
+                <span class="contact-card__arrow" aria-hidden="true">&#8594;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Section 11: Premium Footer -->
+    <footer id="site-footer" class="site-footer">
+      <div class="container">
+        <div class="footer-top reveal-on-scroll reveal-stagger">
+          <div class="footer-brand stagger-item" style="--stagger-i: 0">
+            <a href="#home" class="brand-lockup">
+              <img
+                class="brand-lockup__img"
+                src="https://lh3.googleusercontent.com/d/1T26Zigs8uqmWWvPLqQYjCznyrcJjR27e=w240"
+                alt="BALLR Pune Logo"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                width="44"
+                height="44"
+              />
+              <span class="brand-lockup__wordmark">BALLR PUNE</span>
+            </a>
+            <p class="footer-brand__copy">
+              Nightlife, music, and VIP hospitality in Kalyani Nagar, Pune.
+            </p>
+          </div>
+
+          <div class="footer-col stagger-item" style="--stagger-i: 1">
+            <h3 class="footer-col__title">Navigation</h3>
+            <ul class="footer-links">
+              <li><a href="#home">Home</a></li>
+              <li><a href="#about">About</a></li>
+              <li><a href="#experience">Experience</a></li>
+              <li><a href="#events">Events</a></li>
+              <li><a href="#hospitality">Hospitality</a></li>
+              <li><a href="#gallery">Gallery</a></li>
+              <li><a href="#celebrate">Celebrate</a></li>
+              <li><a href="#vip">Reserve</a></li>
+              <li><a href="#faq">FAQ</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col stagger-item" style="--stagger-i: 2">
+            <h3 class="footer-col__title">Location &amp; Direct</h3>
+            <ul class="footer-links">
+              <li>Mulik Capital, Opp. Trump Towers</li>
+              <li>Kalyani Nagar, Pune 411014</li>
+              <li><a href="tel:+918298295000">+91 82982 95000</a></li>
+              <li>
+                <a href="https://wa.me/918298295000" target="_blank" rel="noopener noreferrer">
+                  WhatsApp Concierge
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="footer-col stagger-item" style="--stagger-i: 3">
+            <h3 class="footer-col__title">Social &amp; Maps</h3>
+            <ul class="footer-links">
+              <li>
+                <a href="https://www.instagram.com/ballr.pune/" target="_blank" rel="noopener noreferrer">
+                  Instagram
+                </a>
+              </li>
+              <li data-linktree-link hidden>
+                <a href="https://linktr.ee/Ballr.Pune" target="_blank" rel="noopener noreferrer">
+                  Linktree
+                </a>
+              </li>
+              <li>
+                <a href="https://maps.app.goo.gl/ZrEFcSydBFXuTVes8" target="_blank" rel="noopener noreferrer">
+                  Google Maps
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom reveal-on-scroll">
+          <div class="footer-legal">
+            <p class="footer-responsible">
+              Responsible Hospitality: Please drink responsibly and arrange a safe ride home.
+              <span id="footer-age-policy">Valid government photo ID required. Right of admission reserved.</span>
+            </p>
+            <p id="footer-demo-notice" class="footer-disclaimer">
+              Unofficial website prototype presented by Axentra Technologies for demonstration purposes
+              only. All authentic BALLR Pune media assets remain the property of their respective owners.
+            </p>
+          </div>
+          <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">
+            Back to Top
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Sticky Mobile Action Bar (< 768px only) -->
+    <nav id="mobile-action-bar" class="sticky-mobile-bar" aria-label="Quick contact and booking actions">
+      <a href="tel:+918298295000" class="sticky-mobile-bar__btn">Call</a>
+      <a
+        href="https://wa.me/918298295000"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="sticky-mobile-bar__btn sticky-mobile-bar__btn--whatsapp"
+      >
+        WhatsApp
+      </a>
+      <a href="#vip" class="sticky-mobile-bar__btn sticky-mobile-bar__btn--reserve">Reserve</a>
+    </nav>
+
+    <!-- Accessible Event Video / Media Modal -->
+    <div
+      id="media-modal"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="media-modal-title"
+      aria-hidden="true"
+      inert
+    >
+      <div class="modal__backdrop" data-close-modal></div>
+      <div class="modal__dialog">
+        <div class="modal__header">
+          <div>
+            <p id="media-modal-kicker" class="modal__kicker"></p>
+            <h3 id="media-modal-title" class="modal__title"></h3>
+          </div>
+          <button
+            id="media-modal-close"
+            class="modal__close"
+            type="button"
+            aria-label="Close media viewer"
+          >
+            &times;
+          </button>
+        </div>
+        <div id="media-modal-stage" class="modal__stage"></div>
+        <div class="modal__footer">
+          <p id="media-modal-desc" class="modal__desc"></p>
+          <div class="modal__actions">
+            <button
+              id="media-modal-fullscreen-btn"
+              class="btn btn--primary btn--sm"
+              type="button"
+              hidden
+            >
+              Full Screen
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accessible Guest Gallery Lightbox -->
+    <div
+      id="lightbox"
+      class="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Guest gallery image viewer"
+      aria-hidden="true"
+      inert
+    >
+      <div class="lightbox__backdrop" data-close-lightbox></div>
+      <div class="lightbox__container">
+        <div class="lightbox__topbar">
+          <span id="lightbox-counter" class="lightbox__counter">1 / 7</span>
+          <button
+            id="lightbox-close"
+            class="lightbox__close"
+            type="button"
+            aria-label="Close gallery lightbox"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="lightbox__stage">
+          <button
+            id="lightbox-prev"
+            class="lightbox__nav lightbox__nav--prev"
+            type="button"
+            aria-label="Previous photo"
+          >
+            &#8592;
+          </button>
+
+          <figure class="lightbox__figure">
+            <div id="lightbox-media" class="lightbox__media">
+              <img id="lightbox-img" class="lightbox__img" src="" alt="" referrerpolicy="no-referrer" />
+              <div id="lightbox-status" class="lightbox__status" aria-live="polite" hidden>
+                <p id="lightbox-status-text" class="lightbox__status-text"></p>
+                <button
+                  id="lightbox-retry-btn"
+                  class="btn btn--vip-outline btn--sm"
+                  type="button"
+                  hidden
+                >
+                  Retry Photo
+                </button>
+              </div>
+            </div>
+            <figcaption id="lightbox-caption" class="lightbox__caption" aria-live="polite"></figcaption>
+          </figure>
+
+          <button
+            id="lightbox-next"
+            class="lightbox__nav lightbox__nav--next"
+            type="button"
+            aria-label="Next photo"
+          >
+            &#8594;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

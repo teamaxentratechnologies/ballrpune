@@ -1,0 +1,508 @@
+/* ==========================================================================
+   BALLR Pune — BALLR 4.0 Phase 2: Signature Cinematic Motion System
+   Easing: var(--ease-luxury) [cubic-bezier(0.16, 1, 0.3, 1)]
+   Timing Scale:
+     --duration-micro   (200ms) : microinteractions, focus, error cues
+     --duration-control (260ms) : buttons, animated borders, navigation, modals
+     --duration-hover   (420ms) : image hover zoom & media fades
+     --duration-reveal  (680ms) : section reveals, curtain clips, gallery tiles
+     --duration-heading (760ms) : masked line-by-line section headings
+   Initial hidden states are strictly gated behind .js on <html> for <noscript>.
+   ========================================================================== */
+
+@keyframes preloaderLineProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes preloaderEmblemIn {
+  from {
+    opacity: 0;
+    transform: scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes preloaderTextIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes scrollCueGlide {
+  0% {
+    transform: translate3d(-18px, 0, 0);
+  }
+  100% {
+    transform: translate3d(46px, 0, 0);
+  }
+}
+
+@keyframes vipInvalidPulse {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  32% {
+    transform: translate3d(-3px, 0, 0);
+  }
+  68% {
+    transform: translate3d(3px, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Preloader Reveal Sequence (fast, non-blocking < 1.1s total) */
+.js .preloader__logo-frame {
+  animation: preloaderEmblemIn 460ms var(--ease-luxury) both;
+}
+
+.js .preloader__brand,
+.js .preloader__tagline {
+  animation: preloaderTextIn 480ms var(--ease-luxury) 60ms both;
+}
+
+.js .preloader__line-fill {
+  animation: preloaderLineProgress 620ms var(--ease-luxury) forwards;
+}
+
+/* Scroll Cue */
+.js .scroll-cue__thumb {
+  animation: scrollCueGlide 1.9s var(--ease-luxury) infinite;
+}
+
+/* Interactive VIP Floor Plan Active Zone Pulse (transform + opacity only) */
+@keyframes floorZonePulseWave {
+  0% {
+    opacity: 0.78;
+    transform: scale(1);
+    stroke-width: 1.75;
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.04);
+    stroke-width: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+    stroke-width: 0.75;
+  }
+}
+
+@keyframes floorZoneGlowBreath {
+  0%,
+  100% {
+    stroke: #dfc27c;
+    fill: rgba(201, 169, 97, 0.24);
+  }
+  50% {
+    stroke: #f3dc9f;
+    fill: rgba(201, 169, 97, 0.34);
+  }
+}
+
+@keyframes floorNodeBreath {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.floor-zone.is-selected .fp-zone-pulse {
+  animation: floorZonePulseWave 2.4s var(--ease-luxury) infinite;
+}
+
+.floor-zone.is-selected .fp-zone-bg {
+  animation: floorZoneGlowBreath 2.4s ease-in-out infinite;
+}
+
+.floor-zone.is-selected .fp-table-node,
+.floor-zone.is-selected .fp-booth-node {
+  animation: floorNodeBreath 2.4s var(--ease-luxury) infinite;
+}
+
+/* No-JS Preloader Failsafe */
+html:not(.js) .preloader {
+  display: none;
+}
+
+/* Overflow-Hidden Masked Text Reveals */
+.text-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.js .text-mask__line {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  opacity: 0;
+  transition:
+    transform var(--duration-heading) var(--ease-luxury),
+    opacity 500ms ease;
+}
+
+/* Coordinated Hero Entrance (completes within ~1050ms < 1200ms) */
+.js .hero-line {
+  transition:
+    transform 600ms var(--ease-luxury),
+    opacity 440ms ease;
+}
+
+.js .hero-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 500ms var(--ease-luxury),
+    transform 600ms var(--ease-luxury);
+}
+
+.js body.is-entered .hero-line,
+.js body.is-entered .hero-reveal {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: calc(var(--hero-i, 0) * 90ms);
+}
+
+/* Subtle Single-Pass Cinematic Background Zoom Settle on Entry */
+.js .hero__media {
+  transform: scale(1.04);
+  transition: transform 1600ms var(--ease-luxury);
+}
+
+.js body.is-entered .hero__media {
+  transform: scale(1);
+}
+
+/* Controlled Section Heading Line Reveals (500–800ms) */
+.js .reveal-on-scroll.is-visible .heading-line {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition-delay: calc(var(--line-i, 0) * 95ms);
+}
+
+/* General Scroll Reveals (500–800ms, triggers once) */
+.js .reveal-on-scroll {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity var(--duration-reveal) var(--ease-luxury),
+    transform var(--duration-reveal) var(--ease-luxury);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js .reveal-left {
+  transform: translate3d(-16px, 10px, 0);
+}
+
+.js .reveal-right {
+  transform: translate3d(16px, 10px, 0);
+}
+
+.js .reveal-on-scroll.is-visible,
+.js .reveal-left.is-visible,
+.js .reveal-right.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Editorial Stagger Children inside Observed Containers */
+.js .reveal-stagger .stagger-item {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 560ms var(--ease-luxury),
+    transform 560ms var(--ease-luxury);
+  transition-delay: calc(var(--stagger-i, 0) * 80ms);
+}
+
+.js .reveal-stagger.is-visible .stagger-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Experience Caption Choreography paired with Image Curtain */
+.js .experience-item__body {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 580ms var(--ease-luxury) 100ms,
+    transform 580ms var(--ease-luxury) 100ms;
+}
+
+.js .experience-item.is-visible .experience-item__body {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* VIP Gold Accent Divider Reveal (GPU scaleX) */
+.js .vip-standards::before {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 740ms var(--ease-luxury);
+}
+
+.js .vip-standards.is-visible::before {
+  transform: scaleX(1);
+}
+
+/* Cinematic Curtain / Clip-Path Image Reveals (500–800ms) */
+.js .reveal-curtain {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 720ms var(--ease-luxury);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js .reveal-curtain .media-frame__img,
+.js .reveal-curtain .hospitality-reel__poster {
+  opacity: 0;
+  transform: scale(1.05);
+  transition:
+    transform 760ms var(--ease-luxury),
+    opacity 480ms ease;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js .reveal-curtain.is-visible,
+.js .reveal-on-scroll.is-visible .reveal-curtain {
+  clip-path: inset(0 0 0% 0);
+}
+
+.js .reveal-curtain.is-visible .media-frame__img,
+.js .reveal-curtain.is-visible .hospitality-reel__poster,
+.js .reveal-on-scroll.is-visible .reveal-curtain .media-frame__img,
+.js .reveal-on-scroll.is-visible .reveal-curtain .hospitality-reel__poster {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.js .reveal-curtain.is-visible .media-frame__img.is-loading,
+.js .reveal-on-scroll.is-visible .reveal-curtain .media-frame__img.is-loading {
+  opacity: 0;
+}
+
+@media (min-width: 1024px) {
+  html:not(.is-low-power) .reveal-curtain .media-frame__img.parallax-img {
+    transition: opacity 480ms ease;
+  }
+}
+
+/* Staggered Gallery Tile Reveals */
+.js .gallery-tile.reveal-tile {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 580ms var(--ease-luxury),
+    transform 580ms var(--ease-luxury);
+  transition-delay: calc(var(--tile-i, 0) * 55ms);
+}
+
+.js .gallery-tile.reveal-tile.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* VIP WhatsApp Handoff Panel Entrance */
+@keyframes vipHandoffEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.vip-handoff:not([hidden]) {
+  animation: vipHandoffEnter var(--duration-control) var(--ease-luxury) both;
+}
+
+/* Simplify Expensive Masks & Slides on Mobile or Low-Capability Devices */
+@media (max-width: 768px) {
+  .js .hero__media {
+    transform: none;
+    transition: none;
+  }
+
+  .js .reveal-left,
+  .js .reveal-right {
+    transform: translate3d(0, 12px, 0);
+  }
+
+  .js .reveal-curtain {
+    clip-path: none;
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    transition:
+      opacity 480ms var(--ease-luxury),
+      transform 480ms var(--ease-luxury);
+  }
+
+  .js .reveal-curtain.is-visible,
+  .js .reveal-on-scroll.is-visible .reveal-curtain {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .js .reveal-curtain .media-frame__img,
+  .js .reveal-curtain .hospitality-reel__poster {
+    opacity: 1;
+    transform: none;
+  }
+
+  .js .reveal-curtain .media-frame__img.is-loading {
+    opacity: 0;
+  }
+}
+
+html.is-low-power .site-header.is-scrolled {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background-color: rgba(5, 5, 5, 0.97);
+}
+
+html.is-low-power .hero__media {
+  transform: none;
+  transition: none;
+}
+
+html.is-low-power .reveal-curtain {
+  clip-path: none;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity 420ms var(--ease-luxury),
+    transform 420ms var(--ease-luxury);
+}
+
+html.is-low-power .reveal-curtain.is-visible,
+html.is-low-power .reveal-on-scroll.is-visible .reveal-curtain {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html.is-low-power .reveal-curtain .media-frame__img,
+html.is-low-power .reveal-curtain .hospitality-reel__poster {
+  opacity: 1;
+  transform: none;
+}
+
+html.is-low-power .reveal-curtain .media-frame__img.is-loading {
+  opacity: 0;
+}
+
+/* Respect Reduced Motion Strictly Across Everything */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js .preloader__logo-frame,
+  .js .preloader__brand,
+  .js .preloader__tagline,
+  .js .preloader__line-fill,
+  .js .scroll-cue__thumb,
+  .floor-zone.is-selected .fp-zone-pulse,
+  .floor-zone.is-selected .fp-zone-bg,
+  .floor-zone.is-selected .fp-table-node,
+  .floor-zone.is-selected .fp-booth-node,
+  .form-input.is-invalid,
+  .vip-handoff:not([hidden]) {
+    animation: none;
+  }
+
+  .fp-zone-pulse {
+    display: none;
+  }
+
+  .js .hero__media,
+  .js .text-mask__line,
+  .js .hero-line,
+  .js .hero-reveal,
+  .js .reveal-on-scroll,
+  .js .reveal-left,
+  .js .reveal-right,
+  .js .reveal-stagger .stagger-item,
+  .js .experience-item__body,
+  .js .vip-standards::before,
+  .js .reveal-curtain,
+  .js .gallery-tile.reveal-tile,
+  .mobile-menu__link {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+    transition-delay: 0ms;
+  }
+
+  .preloader,
+  .hero__video,
+  .hero__control-btn,
+  .hero__control-btn::after,
+  .hero__audio-btn,
+  .hero__audio-btn::after,
+  .media-frame__img,
+  .hospitality-reel__poster,
+  .play-chip,
+  .play-chip__icon,
+  .btn,
+  .btn::before,
+  .btn::after,
+  .back-to-top,
+  .back-to-top::after,
+  .site-header,
+  .site-nav__link,
+  .site-nav__link::after,
+  .contact-card__arrow,
+  .menu-toggle,
+  .menu-toggle__bar,
+  .mobile-menu,
+  .mobile-menu__content,
+  .mobile-menu__backdrop,
+  .gallery-tile,
+  .gallery-tile img,
+  .gallery-tile__scrim,
+  .gallery-tile__label,
+  .modal,
+  .modal__dialog,
+  .lightbox,
+  .lightbox__container,
+  .lightbox__img,
+  .lightbox__caption,
+  .form-label,
+  .form-input,
+  .form-error,
+  .floor-zone,
+  .fp-zone-bg,
+  .fp-table-node,
+  .fp-booth-node,
+  .fp-zone-title,
+  .floor-plan__chip,
+  .floor-plan__details,
+  .floor-plan__clear,
+  .celebrate-card,
+  .celebrate-card::before {
+    transition: none;
+    transform: none;
+  }
+}
+
+
