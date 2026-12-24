@@ -181,6 +181,27 @@ html:not(.js) .preloader {
   transition-delay: calc(var(--hero-i, 0) * 90ms);
 }
 
+/* Staggered Split-Character Display Entrance */
+.js .hero-line[data-split-done='1'] {
+  transform: none;
+  opacity: 1;
+  transition: none;
+}
+
+.js .kinetic-char {
+  opacity: 0;
+  transform: translate3d(0, 108%, 0);
+  transition:
+    transform 680ms var(--ease-luxury),
+    opacity 420ms ease;
+}
+
+.js body.is-entered .kinetic-char {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: calc(var(--char-i, 0) * 26ms);
+}
+
 /* Subtle Single-Pass Cinematic Background Zoom Settle on Entry */
 .js .hero__media {
   transform: scale(1.04);
@@ -445,12 +466,27 @@ html.is-low-power .reveal-curtain .media-frame__img.is-loading {
   .js .vip-standards::before,
   .js .reveal-curtain,
   .js .gallery-tile.reveal-tile,
+  .js .kinetic-char,
   .mobile-menu__link {
     opacity: 1;
     transform: none;
     clip-path: none;
     transition: none;
     transition-delay: 0ms;
+  }
+
+  .ballr-cursor,
+  .hero-3d {
+    display: none;
+  }
+
+  .kinetic-marquee__track,
+  .is-tilt-surface,
+  .is-tilt-surface.is-tilting,
+  .is-magnetic,
+  .site-nav__indicator {
+    transform: none;
+    transition: none;
   }
 
   .preloader,

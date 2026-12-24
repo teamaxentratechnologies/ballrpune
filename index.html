@@ -100,6 +100,7 @@
         <div class="preloader__line" aria-hidden="true">
           <span class="preloader__line-fill"></span>
         </div>
+        <span id="preloader-counter" class="preloader__counter" aria-hidden="true">00</span>
       </div>
     </div>
 
@@ -253,6 +254,7 @@
             controlslist="nodownload"
             preload="none"
           ></video>
+          <div id="hero-webgl-mount" class="hero-3d" aria-hidden="true"></div>
           <div class="hero__scrim"></div>
         </div>
 
@@ -292,6 +294,16 @@
               Pause Video
             </button>
             <button
+              id="hero-3d-toggle-btn"
+              class="hero__control-btn"
+              type="button"
+              aria-pressed="true"
+              aria-label="Pause 3D background visuals"
+              hidden
+            >
+              3D On
+            </button>
+            <button
               id="hero-fullscreen-btn"
               class="hero__audio-btn"
               type="button"
@@ -309,6 +321,28 @@
           </a>
         </div>
       </section>
+
+      <!-- Kinetic Brand Marquee (Scroll-Velocity Reactive) -->
+      <div class="kinetic-marquee" aria-hidden="true">
+        <div id="kinetic-marquee-track" class="kinetic-marquee__track">
+          <div class="kinetic-marquee__group">
+            <span>Kalyani Nagar</span><span class="kinetic-marquee__sep">·</span>
+            <span>Mulik Capital</span><span class="kinetic-marquee__sep">·</span>
+            <span>Pune After Dark</span><span class="kinetic-marquee__sep">·</span>
+            <span>Curated Sound</span><span class="kinetic-marquee__sep">·</span>
+            <span>VIP Hospitality</span><span class="kinetic-marquee__sep">·</span>
+            <span>Private Concierge</span><span class="kinetic-marquee__sep">·</span>
+          </div>
+          <div class="kinetic-marquee__group">
+            <span>Kalyani Nagar</span><span class="kinetic-marquee__sep">·</span>
+            <span>Mulik Capital</span><span class="kinetic-marquee__sep">·</span>
+            <span>Pune After Dark</span><span class="kinetic-marquee__sep">·</span>
+            <span>Curated Sound</span><span class="kinetic-marquee__sep">·</span>
+            <span>VIP Hospitality</span><span class="kinetic-marquee__sep">·</span>
+            <span>Private Concierge</span><span class="kinetic-marquee__sep">·</span>
+          </div>
+        </div>
+      </div>
 
       <!-- Venue Essential Info Strip -->
       <div id="venue-info-strip" class="info-strip" role="region" aria-label="Venue Essentials" hidden>
@@ -557,6 +591,11 @@
           </div>
         </div>
       </section>
+
+      <!-- Interactive Acoustic Horizon Divider -->
+      <div class="acoustic-horizon" aria-hidden="true">
+        <canvas id="acoustic-horizon-canvas" class="acoustic-horizon__canvas"></canvas>
+      </div>
 
       <!-- Section 8: Guest Gallery -->
       <section id="gallery" class="section gallery-section" aria-labelledby="gallery-heading">

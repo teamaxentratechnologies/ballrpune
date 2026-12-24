@@ -201,6 +201,7 @@ export function initScrollSystem() {
   const parallaxTargets = Array.from(document.querySelectorAll('.parallax-img'));
   const resizeCallbacks = new Set();
   const scrollIdleCallbacks = new Set();
+  const scrollProgressCallbacks = new Set();
 
   let sectionBounds = [];
   let parallaxMeta = [];
@@ -334,6 +335,14 @@ export function initScrollSystem() {
         }
       }
     }
+
+    // 5. Notify subscribers (3D hero, velocity marquee, acoustic divider) with zero extra listeners
+    if (scrollProgressCallbacks.size > 0) {
+      const payload = { scrollY, docScrollable, viewportH };
+      for (const cb of scrollProgressCallbacks) {
+        cb(payload);
+      }
+    }
   };
 
   let ticking = false;
@@ -444,6 +453,12 @@ export function initScrollSystem() {
           scrollIdleTimer = null;
         }
       };
+    },
+    onScrollProgress: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      scrollProgressCallbacks.add(cb);
+      cb({ scrollY: window.scrollY, docScrollable, viewportH });
+      return () => scrollProgressCallbacks.delete(cb);
     }
   };
 }

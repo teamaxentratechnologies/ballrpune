@@ -674,6 +674,40 @@
   .gallery-tile__scrim {
     opacity: 1;
   }
+
+  .ballr-cursor,
+  .site-nav__indicator {
+    display: none !important;
+  }
+
+  .is-tilt-surface.is-tilting {
+    transform: none;
+  }
+
+  .is-tilt-surface::after {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .ballr-cursor,
+  .site-nav__indicator {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .kinetic-marquee {
+    padding-block: 0.78rem;
+  }
+
+  .acoustic-horizon {
+    height: 60px;
+  }
+
+  .hero-3d {
+    opacity: 0.56;
+  }
 }
 
 

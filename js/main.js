@@ -39,10 +39,12 @@ import {
   initPreloader,
   initScrollReveal,
   initScrollSystem,
+  isLowCapabilityDevice,
   onReducedMotionChange,
   prefersReducedMotion,
   scrollToElement
 } from './animations.js';
+import { initExperimentalMotion } from './motion.js';
 
 /**
  * Reusable focus-trap helper for accessible modal dialogs.
@@ -2876,6 +2878,91 @@ function initBackToTop() {
   });
 }
 
+function initHero3DExperience(scrollSystem) {
+  const mount = document.getElementById('hero-webgl-mount');
+  if (!mount) return;
+  const toggleBtn = document.getElementById('hero-3d-toggle-btn');
+
+  let activeScene = null;
+  let unsubScroll = null;
+  let userPaused = false;
+  let disposed = false;
+
+  const syncToggle = (isActive) => {
+    if (!toggleBtn) return;
+    toggleBtn.hidden = false;
+    toggleBtn.setAttribute('aria-pressed', String(!isActive));
+    toggleBtn.textContent = isActive ? '3D Off' : '3D On';
+    toggleBtn.setAttribute(
+      'aria-label',
+      isActive ? 'Resume 3D background visuals' : 'Pause 3D background visuals'
+    );
+  };
+
+  const boot = () => {
+    if (disposed || activeScene) return;
+    import('./scene3d.js')
+      .then(({ mountHeroSculpture }) => {
+        if (disposed || typeof mountHeroSculpture !== 'function') return;
+        return mountHeroSculpture(mount, {
+          isReducedMotion: prefersReducedMotion,
+          isLowPower: isLowCapabilityDevice
+        });
+      })
+      .then((scene) => {
+        if (!scene || disposed) {
+          scene?.destroy?.();
+          return;
+        }
+        activeScene = scene;
+        if (scene.mode === 'webgl' || scene.mode === 'webgl-software') {
+          document.documentElement.classList.add('has-webgl-hero');
+        }
+        if (scrollSystem && typeof scrollSystem.onScrollProgress === 'function') {
+          unsubScroll = scrollSystem.onScrollProgress(({ scrollY, viewportH }) => {
+            scene.setScroll(Math.min(1, Math.max(0, scrollY / Math.max(1, viewportH))));
+          });
+        }
+        if (toggleBtn && !prefersReducedMotion()) {
+          toggleBtn.hidden = false;
+          toggleBtn.setAttribute('aria-pressed', 'true');
+          toggleBtn.textContent = '3D On';
+          toggleBtn.addEventListener('click', () => {
+            userPaused = !userPaused;
+            scene.setPaused(userPaused);
+            syncToggle(userPaused);
+          });
+        }
+      })
+      .catch(() => {
+        // Silently retain hero photography/video when optional 3D module is unavailable
+      });
+  };
+
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(boot, { timeout: 900 });
+  } else {
+    window.setTimeout(boot, 250);
+  }
+
+  onReducedMotionChange((reduced) => {
+    if (!activeScene) return;
+    activeScene.setPaused(reduced || userPaused);
+    if (toggleBtn) toggleBtn.hidden = reduced;
+  });
+
+  window.addEventListener(
+    'pagehide',
+    () => {
+      disposed = true;
+      unsubScroll?.();
+      activeScene?.destroy?.();
+      activeScene = null;
+    },
+    { once: true }
+  );
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   syncSiteAssetsFromConfig();
   initPreloader();
@@ -2905,4 +2992,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const scrollSystem = initScrollSystem();
   const revealController = initScrollReveal({ scrollSystem });
   scrollSystem.onResize(revealController.sweep);
+
+  initExperimentalMotion({ scrollSystem });
+  initHero3DExperience(scrollSystem);
 });
