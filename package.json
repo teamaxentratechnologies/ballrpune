@@ -7,8 +7,8 @@
     "dev": "npx serve .",
     "start": "npx serve .",
     "serve": "npx serve .",
-    "lint": "node --check js/config.js && node --check js/animations.js && node --check js/motion.js && node --check js/scene3d.js && node --check js/main.js",
-    "build": "node --check js/config.js && node --check js/animations.js && node --check js/motion.js && node --check js/scene3d.js && node --check js/main.js && node scripts/build.mjs"
+    "lint": "node --check js/config.js && node --check js/animations.js && node --check js/motion.js && node --check js/scene3d.js && node --check js/cinema.js && node --check js/main.js",
+    "build": "node --check js/config.js && node --check js/animations.js && node --check js/motion.js && node --check js/scene3d.js && node --check js/cinema.js && node --check js/main.js && node scripts/build.mjs"
   },
   "dependencies": {
     "serve": "^14.2.8"

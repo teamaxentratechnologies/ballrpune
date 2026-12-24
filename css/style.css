@@ -517,15 +517,18 @@ button {
   display: grid;
   place-items: center;
   background-color: var(--bg-midnight);
+  clip-path: inset(0 0 0 0);
   transition:
-    opacity 320ms var(--ease-luxury),
-    visibility 320ms ease;
+    clip-path 560ms var(--ease-luxury),
+    opacity 360ms var(--ease-luxury),
+    visibility 560ms ease;
 }
 
 .preloader.is-hidden {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  clip-path: inset(0 0 100% 0);
 }
 
 .preloader__inner {
@@ -541,17 +544,29 @@ button {
 }
 
 .preloader__logo-frame {
+  position: relative;
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid rgba(245, 245, 245, 0.16);
   background-color: var(--bg-charcoal);
+}
+
+.preloader__ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 169, 97, 0.16);
+  border-top-color: var(--accent-gold-bright);
+  border-right-color: var(--accent-gold);
+  pointer-events: none;
 }
 
 .preloader__logo-frame img {
   width: 100%;
   height: 100%;
+  border-radius: 50%;
   object-fit: cover;
 }
 
@@ -3675,4 +3690,115 @@ html.has-custom-cursor * {
   height: 28px;
   margin-left: -14px;
   margin-top: -14px;
+}
+
+/* ==========================================================================
+   Cinema Engine (GSAP ScrollTrigger + Lenis + Horizontal Gallery Reel)
+   ========================================================================== */
+
+.svg-fx-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.gallery-reel-shell {
+  width: 100%;
+  overflow: visible;
+}
+
+.gallery-progress {
+  display: none;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.gallery-progress__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-silver);
+  white-space: nowrap;
+}
+
+.gallery-progress__track {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.gallery-progress__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-gold), var(--accent-gold-bright));
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+@media (min-width: 1024px) {
+  .gallery-section.is-horizontal-gallery {
+    overflow: hidden;
+    padding-block: clamp(3rem, 5vh, 4.25rem);
+  }
+
+  .gallery-section.is-horizontal-gallery .gallery-reel-shell {
+    overflow: hidden;
+    margin-right: calc(var(--gutter) * -1);
+    padding-right: var(--gutter);
+  }
+
+  .gallery-section.is-horizontal-gallery .gallery-masonry {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: clamp(1rem, 1.8vw, 1.65rem);
+    width: max-content;
+    will-change: transform;
+  }
+
+  .gallery-section.is-horizontal-gallery .gallery-tile,
+  .gallery-section.is-horizontal-gallery .gallery-tile:nth-child(n) {
+    flex: 0 0 clamp(320px, 31vw, 460px);
+    height: clamp(360px, 52vh, 510px);
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .gallery-section.is-horizontal-gallery .gallery-tile:nth-child(2),
+  .gallery-section.is-horizontal-gallery .gallery-tile:nth-child(6) {
+    flex-basis: clamp(420px, 42vw, 620px);
+  }
+
+  .gallery-section.is-horizontal-gallery .gallery-progress {
+    display: flex;
+  }
+
+  /* Ensure CSS reveal transforms don't fight GSAP ScrollTrigger scrub */
+  html.has-cinema-engine .about-frame,
+  html.has-cinema-engine .hospitality-photo,
+  html.has-cinema-engine .hospitality-reel,
+  html.has-cinema-engine .hero__content,
+  html.has-cinema-engine .hero__media,
+  html.has-cinema-engine .hero__bottom-bar {
+    transition: none;
+  }
 }

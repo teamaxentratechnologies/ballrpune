@@ -691,7 +691,8 @@
 
 @media (max-width: 1023px) {
   .ballr-cursor,
-  .site-nav__indicator {
+  .site-nav__indicator,
+  .gallery-progress {
     display: none;
   }
 }

@@ -70,6 +70,19 @@
   animation: preloaderEmblemIn 460ms var(--ease-luxury) both;
 }
 
+@keyframes preloaderRingSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.js .preloader__ring {
+  animation: preloaderRingSpin 1.4s linear infinite;
+}
+
 .js .preloader__brand,
 .js .preloader__tagline {
   animation: preloaderTextIn 480ms var(--ease-luxury) 60ms both;
@@ -476,7 +489,9 @@ html.is-low-power .reveal-curtain .media-frame__img.is-loading {
   }
 
   .ballr-cursor,
-  .hero-3d {
+  .hero-3d,
+  .preloader__ring,
+  .gallery-progress {
     display: none;
   }
 
@@ -484,8 +499,11 @@ html.is-low-power .reveal-curtain .media-frame__img.is-loading {
   .is-tilt-surface,
   .is-tilt-surface.is-tilting,
   .is-magnetic,
-  .site-nav__indicator {
+  .site-nav__indicator,
+  .preloader,
+  .preloader.is-hidden {
     transform: none;
+    clip-path: none;
     transition: none;
   }
 

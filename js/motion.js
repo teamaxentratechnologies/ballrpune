@@ -244,7 +244,7 @@ export function initCustomCursor() {
 export function initMagneticControls() {
   if (!isFineDesktopPointer()) return;
   const targets = document.querySelectorAll(
-    '.hero__actions .btn, .header-actions__cta, .hospitality-actions .btn, #back-to-top'
+    '.hero__actions .btn, .header-actions__cta, .hospitality-actions .btn, .celebrate-card__cta, .vip-form__submit-wrap .btn, #back-to-top'
   );
   targets.forEach((el) => {
     if (el.dataset.magneticBound === '1') return;
@@ -549,6 +549,81 @@ export function initAcousticHorizon({ scrollSystem = null } = {}) {
 }
 
 /**
+ * Subtle SVG displacement hover distortion for editorial photography (desktop fine pointer only).
+ * Zero idle CPU: only animates displacement scale smoothly while actively hovering an image.
+ */
+export function initImageDistortion() {
+  if (!isFineDesktopPointer()) return;
+  const disp = document.getElementById('ballr-liquid-disp');
+  const turb = document.getElementById('ballr-liquid-turbulence');
+  if (!disp || !turb) return;
+
+  const frames = document.querySelectorAll('.about-frame, .hospitality-photo, .gallery-tile');
+  let activeImg = null;
+  let currentScale = 0;
+  let targetScale = 0;
+  let freqPhase = 0;
+  let rafId = 0;
+
+  const step = () => {
+    rafId = 0;
+    if (prefersReducedMotion()) {
+      disp.setAttribute('scale', '0');
+      if (activeImg) activeImg.style.filter = '';
+      activeImg = null;
+      return;
+    }
+    currentScale += (targetScale - currentScale) * 0.14;
+    freqPhase += 0.045;
+    disp.setAttribute('scale', currentScale.toFixed(2));
+    const bx = (0.012 + Math.sin(freqPhase) * 0.003).toFixed(4);
+    const by = (0.018 + Math.cos(freqPhase * 1.1) * 0.003).toFixed(4);
+    turb.setAttribute('baseFrequency', `${bx} ${by}`);
+
+    if (Math.abs(targetScale - currentScale) > 0.12 || targetScale > 0) {
+      rafId = window.requestAnimationFrame(step);
+    } else if (activeImg) {
+      activeImg.style.filter = '';
+      activeImg = null;
+      disp.setAttribute('scale', '0');
+    }
+  };
+
+  frames.forEach((frame) => {
+    if (frame.dataset.distortBound === '1') return;
+    frame.dataset.distortBound = '1';
+    const img = frame.querySelector('img');
+    if (!img) return;
+
+    frame.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || prefersReducedMotion()) return;
+      if (activeImg && activeImg !== img) activeImg.style.filter = '';
+      activeImg = img;
+      img.style.filter = 'url(#ballr-liquid-filter)';
+      targetScale = 9;
+      if (!rafId) rafId = window.requestAnimationFrame(step);
+    });
+
+    frame.addEventListener('pointerleave', () => {
+      targetScale = 0;
+      if (!rafId && activeImg) rafId = window.requestAnimationFrame(step);
+    });
+  });
+
+  onReducedMotionChange((reduced) => {
+    if (reduced) {
+      targetScale = 0;
+      currentScale = 0;
+      disp.setAttribute('scale', '0');
+      if (activeImg) {
+        activeImg.style.filter = '';
+        activeImg = null;
+      }
+    }
+  });
+}
+
+/**
  * Orchestrates all reusable experimental motion subsystems cleanly.
  */
 export function initExperimentalMotion({ scrollSystem = null } = {}) {
@@ -557,6 +632,7 @@ export function initExperimentalMotion({ scrollSystem = null } = {}) {
   initNavIndicator();
   initMagneticControls();
   initTiltCards();
+  initImageDistortion();
   initVelocityMarquee({ scrollSystem });
   initAcousticHorizon({ scrollSystem });
   initCustomCursor();

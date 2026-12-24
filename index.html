@@ -76,6 +76,30 @@
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
+    <!-- Subtle SVG Filter for Desktop Interactive Image Hover Distortion -->
+    <svg class="svg-fx-defs" aria-hidden="true" focusable="false" width="0" height="0">
+      <defs>
+        <filter id="ballr-liquid-filter" x="-6%" y="-6%" width="112%" height="112%">
+          <feTurbulence
+            id="ballr-liquid-turbulence"
+            type="fractalNoise"
+            baseFrequency="0.012 0.018"
+            numOctaves="2"
+            seed="7"
+            result="noise"
+          />
+          <feDisplacementMap
+            id="ballr-liquid-disp"
+            in="SourceGraphic"
+            in2="noise"
+            scale="0"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
+
     <!-- Minimal Scroll Progress Indicator -->
     <div class="scroll-progress" aria-hidden="true">
       <span id="scroll-progress-bar" class="scroll-progress__bar"></span>
@@ -85,6 +109,7 @@
     <div id="preloader" class="preloader" role="status" aria-label="Entering BALLR Pune">
       <div class="preloader__inner">
         <div class="preloader__logo-frame">
+          <span class="preloader__ring" aria-hidden="true"></span>
           <img
             id="preloader-logo"
             src="https://lh3.googleusercontent.com/d/1T26Zigs8uqmWWvPLqQYjCznyrcJjR27e=w240"
@@ -617,8 +642,17 @@
             </p>
           </header>
 
-          <div id="guest-gallery-grid" class="gallery-masonry">
-            <!-- Populated from js/config.js with all 7 verified guest photographs -->
+          <div class="gallery-reel-shell">
+            <div id="guest-gallery-grid" class="gallery-masonry">
+              <!-- Populated from js/config.js with all 7 verified guest photographs -->
+            </div>
+          </div>
+
+          <div id="gallery-scroll-progress" class="gallery-progress" aria-hidden="true">
+            <span class="gallery-progress__label">Drag / Scroll Reel</span>
+            <div class="gallery-progress__track">
+              <span id="gallery-scroll-fill" class="gallery-progress__fill"></span>
+            </div>
           </div>
         </div>
       </section>

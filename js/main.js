@@ -2963,6 +2963,46 @@ function initHero3DExperience(scrollSystem) {
   );
 }
 
+function initCinemaExperience(scrollSystem) {
+  let activeCinema = null;
+  let disposed = false;
+
+  const boot = () => {
+    if (disposed || activeCinema) return;
+    import('./cinema.js')
+      .then(({ initCinemaChoreography }) => {
+        if (disposed || typeof initCinemaChoreography !== 'function') return;
+        return initCinemaChoreography({ scrollSystem });
+      })
+      .then((handle) => {
+        if (!handle || disposed) {
+          handle?.destroy?.();
+          return;
+        }
+        activeCinema = handle;
+      })
+      .catch(() => {
+        // Silently keep native CSS + IntersectionObserver animations when offline
+      });
+  };
+
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(boot, { timeout: 650 });
+  } else {
+    window.setTimeout(boot, 180);
+  }
+
+  window.addEventListener(
+    'pagehide',
+    () => {
+      disposed = true;
+      activeCinema?.destroy?.();
+      activeCinema = null;
+    },
+    { once: true }
+  );
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   syncSiteAssetsFromConfig();
   initPreloader();
@@ -2995,4 +3035,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initExperimentalMotion({ scrollSystem });
   initHero3DExperience(scrollSystem);
+  initCinemaExperience(scrollSystem);
 });

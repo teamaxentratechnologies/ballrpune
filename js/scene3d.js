@@ -441,11 +441,39 @@ export async function mountHeroSculpture(
   root.add(finGroup);
   disposables.push(finGeo);
 
-  // 9. Restrained floating champagne dust particle field
-  const particleCount = 160;
+  // 9. Vertical precision axis spire anchoring the obsidian core
+  const spireGeo = new THREE.CylinderGeometry(0.014, 0.014, 5.2, 8);
+  const spire = new THREE.Mesh(spireGeo, matGoldBrushed);
+  root.add(spire);
+  disposables.push(spireGeo);
+
+  // 10. Instanced orbital satellite beacons (6 faceted nodes -> single draw call)
+  const beaconGeo = new THREE.OctahedronGeometry(0.085, 0);
+  const beaconCount = 6;
+  const beacons = new THREE.InstancedMesh(beaconGeo, matGoldBright, beaconCount);
+  const beaconDummy = new THREE.Object3D();
+  beacons.frustumCulled = false;
+  root.add(beacons);
+  disposables.push(beaconGeo);
+
+  // 11. Translucent acoustic resonance halo ring breathing with scroll velocity
+  const haloGeo = new THREE.TorusGeometry(3.25, 0.014, 12, 128);
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0xc9a961,
+    transparent: true,
+    opacity: 0.24,
+    depthWrite: false
+  });
+  const haloRing = new THREE.Mesh(haloGeo, haloMat);
+  haloRing.rotation.x = Math.PI * 0.44;
+  root.add(haloRing);
+  disposables.push(haloGeo, haloMat);
+
+  // 12. Restrained floating champagne dust particle field
+  const particleCount = 180;
   const positions = new Float32Array(particleCount * 3);
   for (let i = 0; i < particleCount; i++) {
-    const r = 3.1 + Math.random() * 4.4;
+    const r = 3.0 + Math.random() * 4.6;
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
     positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -456,9 +484,9 @@ export async function mountHeroSculpture(
   particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   const particleMat = new THREE.PointsMaterial({
     color: 0xe7cc89,
-    size: 0.042,
+    size: 0.044,
     transparent: true,
-    opacity: 0.56,
+    opacity: 0.58,
     depthWrite: false
   });
   const particles = new THREE.Points(particleGeo, particleMat);
@@ -476,6 +504,8 @@ export async function mountHeroSculpture(
   let paused = false;
   let inView = true;
   let scrollProgress = 0;
+  let lastScrollTarget = 0;
+  let scrollVelocity = 0;
   let pointerTargetX = 0;
   let pointerTargetY = 0;
   let pointerX = 0;
@@ -483,6 +513,7 @@ export async function mountHeroSculpture(
   let smoothScroll = 0;
   let elapsed = 0;
   let lastTime = performance.now();
+  let lastFov = 38;
 
   const updateLayout = () => {
     const rect = container.getBoundingClientRect();
@@ -500,28 +531,61 @@ export async function mountHeroSculpture(
   };
 
   const renderFrame = (dt) => {
-    const dampFactor = 1 - Math.exp(-5 * dt);
+    const dampFactor = 1 - Math.exp(-5.2 * dt);
     pointerX += (pointerTargetX - pointerX) * dampFactor;
     pointerY += (pointerTargetY - pointerY) * dampFactor;
     smoothScroll += (scrollProgress - smoothScroll) * dampFactor;
-    elapsed += dt;
+    scrollVelocity *= Math.exp(-4.0 * dt);
+    elapsed += dt * (1 + Math.min(2.2, Math.abs(scrollVelocity) * 1.4));
 
-    coreMesh.rotation.y = elapsed * 0.24 + pointerX * 0.35;
-    coreMesh.rotation.x = Math.sin(elapsed * 0.35) * 0.14 + pointerY * 0.2;
+    coreMesh.rotation.y = elapsed * 0.24 + pointerX * 0.38;
+    coreMesh.rotation.x = Math.sin(elapsed * 0.35) * 0.14 + pointerY * 0.22;
     innerCage.rotation.y = -elapsed * 0.18 + pointerX * 0.28;
     innerCage.rotation.z = Math.cos(elapsed * 0.25) * 0.12;
-    outerCage.rotation.y = elapsed * 0.06;
+    outerCage.rotation.y = elapsed * 0.065 + smoothScroll * 0.45;
     outerCage.rotation.x = elapsed * 0.04;
-    ring1Group.rotation.y = elapsed * 0.19 + smoothScroll * 1.4;
-    ring1Group.rotation.z = Math.sin(elapsed * 0.22) * 0.18 + pointerX * 0.22;
-    ring2Group.rotation.x = -elapsed * 0.16 + smoothScroll * 0.9;
-    ring2Group.rotation.z = elapsed * 0.09;
-    finGroup.rotation.y = -elapsed * 0.12 + smoothScroll * 0.8;
-    particles.rotation.y = elapsed * 0.035;
+    ring1Group.rotation.y = elapsed * 0.19 + smoothScroll * 1.55;
+    ring1Group.rotation.z = Math.sin(elapsed * 0.22) * 0.18 + pointerX * 0.24;
+    ring2Group.rotation.x = -elapsed * 0.16 + smoothScroll * 1.05;
+    ring2Group.rotation.z = elapsed * 0.095;
+    finGroup.rotation.y = -elapsed * 0.12 + smoothScroll * 0.9;
+    spire.rotation.y = elapsed * 0.08;
+    particles.rotation.y = elapsed * 0.038 + smoothScroll * 0.35;
 
-    root.position.y = 0.15 + smoothScroll * 1.15 - pointerY * 0.18;
-    camera.position.z = 10.6 - smoothScroll * 1.8;
-    camera.position.x = pointerX * 0.32;
+    // Update orbital satellite beacons (pre-allocated dummy, zero GC)
+    for (let i = 0; i < beaconCount; i++) {
+      const a = elapsed * (0.28 + (i % 3) * 0.06) + (i / beaconCount) * Math.PI * 2;
+      const r = 2.95 + Math.sin(elapsed * 0.9 + i) * 0.22;
+      beaconDummy.position.set(
+        Math.cos(a) * r,
+        Math.sin(a * 1.6 + i * 1.1) * 1.25,
+        Math.sin(a) * r * 0.85
+      );
+      beaconDummy.rotation.set(a, a * 0.7, 0);
+      beaconDummy.scale.setScalar(0.85 + Math.sin(elapsed * 2.1 + i) * 0.2);
+      beaconDummy.updateMatrix();
+      beacons.setMatrixAt(i, beaconDummy.matrix);
+    }
+    beacons.instanceMatrix.needsUpdate = true;
+
+    // Breathing resonance halo + subtle core light modulation
+    const pulse = 1 + Math.sin(elapsed * 1.15) * 0.035 + Math.min(0.18, Math.abs(scrollVelocity) * 0.2);
+    haloRing.scale.setScalar(pulse);
+    haloRing.rotation.z = elapsed * 0.06;
+    haloMat.opacity = Math.min(0.46, 0.22 + Math.abs(scrollVelocity) * 0.22 + Math.sin(elapsed * 1.15) * 0.04);
+    warmCoreLight.intensity = 1.85 + Math.sin(elapsed * 1.6) * 0.35 + Math.min(1.4, Math.abs(scrollVelocity) * 1.2);
+
+    // Cinematic camera sweep & subtle FOV shift with scroll depth
+    const nextFov = 38 + smoothScroll * 4.2 + Math.min(2.5, Math.abs(scrollVelocity) * 1.6);
+    if (Math.abs(nextFov - lastFov) > 0.05) {
+      lastFov = nextFov;
+      camera.fov = nextFov;
+      camera.updateProjectionMatrix();
+    }
+
+    root.position.y = 0.15 + smoothScroll * 1.22 - pointerY * 0.18;
+    camera.position.z = 10.6 - smoothScroll * 1.95;
+    camera.position.x = pointerX * 0.36 + Math.sin(smoothScroll * 1.1) * 0.55;
     camera.position.y = 0.25 - pointerY * 0.24;
     camera.lookAt(root.position.x * 0.28, root.position.y * 0.35, 0);
 
@@ -616,7 +680,11 @@ export async function mountHeroSculpture(
   return {
     mode: isSoftwareGl ? 'webgl-software' : 'webgl',
     setScroll(p) {
-      scrollProgress = Math.max(0, Math.min(1, p));
+      const clamped = Math.max(0, Math.min(1, p));
+      const delta = clamped - lastScrollTarget;
+      lastScrollTarget = clamped;
+      scrollVelocity = Math.max(-2.5, Math.min(2.5, scrollVelocity + delta * 18));
+      scrollProgress = clamped;
       if (isReducedMotion() && !destroyed) renderFrame(0.016);
     },
     setPaused(nextPaused) {
