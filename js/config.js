@@ -40,7 +40,40 @@ const DEFAULT_AGE_POLICY = 'Valid government photo ID required. Right of admissi
  */
 export const MEDIA_HOST = {
   mode: 'drive', // 'drive' | 'cdn'
-  cdnBaseUrl: ''
+  cdnBaseUrl: '',
+  /**
+   * Optional per-video CDN streaming sources (leave empty until approved assets
+   * are uploaded to a range-capable CDN such as Cloudflare R2/Stream, Mux, or Bunny).
+   * Example entry shape when migrating a video off Google Drive:
+   *   [MEDIA_IDS.heroVideos.landscape1]: {
+   *     hls: 'https://<your-cdn>/hero/master.m3u8',
+   *     sources: [
+   *       { url: 'https://<your-cdn>/hero/hero-720p.mp4', width: 1280, height: 720, type: 'video/mp4' },
+   *       { url: 'https://<your-cdn>/hero/hero-1080p.mp4', width: 1920, height: 1080, type: 'video/mp4' }
+   *     ]
+   *   }
+   */
+  videoSources: {}
+};
+
+/**
+ * Centralized HTML5 video playback thresholds & buffering behavior.
+ * Tuned to avoid premature failures on mobile networks and slow initial TTFB
+ * while still surfacing honest fallback UI on dead connections.
+ */
+export const VIDEO_PLAYBACK_CONFIG = {
+  heroInitialTimeoutMs: 12000,
+  heroProgressGraceMs: 8000,
+  heroMaxLoadMs: 30000,
+  modalInitialTimeoutMs: 18000,
+  modalProgressGraceMs: 12000,
+  modalBufferingNoticeMs: 2500,
+  modalMaxLoadMs: 45000,
+  retryDelayMs: 650,
+  failureCooldownMs: 60000,
+  maxTransientRetries: 1,
+  heroPreload: 'metadata',
+  modalPreload: 'auto'
 };
 
 /**
@@ -106,7 +139,7 @@ export function resolveMediaUrl(
     const base = (MEDIA_HOST.cdnBaseUrl || '').replace(/\/+$/, '');
     const cleanId = String(id)
       .replace(/^\/+/, '')
-      .replace(/\.(webp|avif|jpe?g|png|mp4|webm)$/i, '');
+      .replace(/\.(webp|avif|jpe?g|png|mp4|webm|m3u8)$/i, '');
     const prefix = base ? `${base}/${cleanId}` : cleanId;
 
     if (kind === 'video') {
@@ -138,6 +171,89 @@ export function resolveMediaUrl(
       }
       return `https://lh3.googleusercontent.com/d/${id}=w${width}`;
   }
+}
+
+/**
+ * Resolves deduplicated, ordered video playback candidates for a given media ID.
+ * - In 'cdn' mode: prefers configured HLS (.m3u8) for native HLS browsers, then
+ *   bandwidth-ordered MP4 renditions, then the canonical `${cdnBaseUrl}/${id}.mp4`.
+ * - In 'drive' mode: uses the direct `drive.usercontent.google.com` endpoint only
+ *   (omits `drive.google.com/uc?export=download`, which returns 403 with Origin or
+ *   303-redirects back to the identical `drive.usercontent.google.com` URL).
+ */
+export function resolveVideoSources(
+  videoId,
+  { preferLowBandwidth = false, crossOriginIsolated = false } = {}
+) {
+  if (!videoId) return [];
+  const results = [];
+  const seen = new Set();
+
+  const pushUnique = (entry) => {
+    if (!entry || !entry.url || seen.has(entry.url)) return;
+    seen.add(entry.url);
+    results.push(entry);
+  };
+
+  if (MEDIA_HOST.mode === 'cdn') {
+    const custom = MEDIA_HOST.videoSources && MEDIA_HOST.videoSources[videoId];
+    if (custom) {
+      if (typeof custom.hls === 'string' && custom.hls.trim()) {
+        pushUnique({
+          url: custom.hls.trim(),
+          type: 'application/vnd.apple.mpegurl',
+          crossOrigin: null,
+          label: 'HLS Adaptive Stream',
+          source: 'hls'
+        });
+      }
+      if (Array.isArray(custom.sources) && custom.sources.length > 0) {
+        const sorted = [...custom.sources]
+          .filter((s) => s && typeof s.url === 'string' && s.url.trim())
+          .sort((a, b) => {
+            const wa = Number(a.width) || 0;
+            const wb = Number(b.width) || 0;
+            return preferLowBandwidth ? wa - wb : wb - wa;
+          });
+        for (const s of sorted) {
+          pushUnique({
+            url: s.url.trim(),
+            type: s.type || 'video/mp4',
+            crossOrigin: s.crossOrigin ?? null,
+            width: s.width || null,
+            height: s.height || null,
+            label: s.label || (s.height ? `${s.height}p MP4` : 'MP4'),
+            source: 'cdn'
+          });
+        }
+      }
+    }
+    const baseUrl = resolveMediaUrl(videoId, { kind: 'video', variant: 'native' });
+    if (baseUrl) {
+      pushUnique({
+        url: baseUrl,
+        type: 'video/mp4',
+        crossOrigin: null,
+        label: 'CDN MP4',
+        source: 'cdn'
+      });
+    }
+    return results;
+  }
+
+  // Prototype Google Drive direct range-capable endpoint (HTTP 206, fast-start H.264/AAC).
+  // Use CORS 'anonymous' only when the embedding page is cross-origin isolated (COEP),
+  // otherwise prefer default no-cors playback for widest Safari/Chrome compatibility.
+  const directDriveUrl = resolveMediaUrl(videoId, { kind: 'video', variant: 'native' });
+  pushUnique({
+    url: directDriveUrl,
+    type: 'video/mp4',
+    crossOrigin: crossOriginIsolated ? 'anonymous' : null,
+    label: 'Google Drive MP4',
+    source: 'drive'
+  });
+
+  return results;
 }
 
 export function getClampedWidths(

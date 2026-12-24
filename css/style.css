@@ -3259,6 +3259,59 @@ body.is-locked .sticky-mobile-bar {
   object-fit: contain;
 }
 
+.modal__stage-status {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 1rem;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-platinum);
+  background-color: rgba(5, 5, 5, 0.82);
+  border: var(--border-width) solid var(--border-hairline);
+  pointer-events: none;
+  z-index: 2;
+  white-space: nowrap;
+}
+
+.modal__stage-status[hidden] {
+  display: none;
+}
+
+.modal__spinner {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--text-platinum);
+  border-radius: 50%;
+  animation: modalSpin 0.85s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes modalSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.modal__play-prompt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  z-index: 3;
+}
+
+.modal__play-prompt[hidden] {
+  display: none;
+}
+
 .modal__fallback {
   position: relative;
   width: 100%;

@@ -27,12 +27,14 @@ import {
   SHOW_DEMO_NOTICE,
   SITE_ASSETS,
   UPCOMING_EVENTS,
+  VIDEO_PLAYBACK_CONFIG,
   VIP_FALLBACK_ZONES,
   VIP_FLOOR_ZONES,
   buildImageSrcSet,
   isAuthorizedProductionLaunch,
   isValidProductionDomain,
-  isValidPublicAssetUrl
+  isValidPublicAssetUrl,
+  resolveVideoSources
 } from './config.js';
 import {
   initAnchorNavigation,
@@ -539,26 +541,113 @@ onReducedMotionChange((reduced) => {
   selectActiveInlineVideo();
 });
 
-function getVideoStreamCandidates(videoId) {
+const failedVideoUrls = new Map();
+
+function isPreferLowBandwidth() {
+  const conn =
+    typeof navigator !== 'undefined'
+      ? navigator.connection || navigator.mozConnection || navigator.webkitConnection
+      : null;
+  if (conn?.saveData === true) return true;
+  const effectiveType = typeof conn?.effectiveType === 'string' ? conn.effectiveType : '';
+  if (/^(slow-2g|2g|3g)$/i.test(effectiveType)) return true;
+  return (window.innerWidth || 1280) < 768;
+}
+
+function canPlayHlsNatively(videoEl) {
+  if (!videoEl || typeof videoEl.canPlayType !== 'function') return false;
+  return videoEl.canPlayType('application/vnd.apple.mpegurl') !== '';
+}
+
+function recordVideoFailure(url, reason) {
+  if (!url) return;
+  failedVideoUrls.set(url, { reason, at: Date.now() });
+}
+
+function clearVideoFailures(videoId) {
+  if (!videoId) return;
+  const sources = resolveVideoSources(videoId, {
+    preferLowBandwidth: isPreferLowBandwidth(),
+    crossOriginIsolated: typeof window !== 'undefined' && Boolean(window.crossOriginIsolated)
+  });
+  for (const s of sources) {
+    failedVideoUrls.delete(s.url);
+  }
+}
+
+function isVideoUrlInCooldown(url) {
+  const entry = failedVideoUrls.get(url);
+  if (!entry) return false;
+  if (Date.now() - entry.at >= VIDEO_PLAYBACK_CONFIG.failureCooldownMs) {
+    failedVideoUrls.delete(url);
+    return false;
+  }
+  return true;
+}
+
+function describeMediaError(videoEl, { timedOut = false } = {}) {
+  if (timedOut) {
+    return {
+      code: 'TIMEOUT',
+      message: 'This video is taking too long to respond on your connection.',
+      retryable: true
+    };
+  }
+  const errCode = videoEl?.error?.code || 0;
+  switch (errCode) {
+    case 1: // MEDIA_ERR_ABORTED
+      return {
+        code: 'MEDIA_ERR_ABORTED',
+        message: 'Video loading was interrupted before playback started.',
+        retryable: true
+      };
+    case 2: // MEDIA_ERR_NETWORK
+      return {
+        code: 'MEDIA_ERR_NETWORK',
+        message: 'A network interruption stopped the video stream.',
+        retryable: true
+      };
+    case 3: // MEDIA_ERR_DECODE
+      return {
+        code: 'MEDIA_ERR_DECODE',
+        message: 'This browser could not decode the video stream.',
+        retryable: false
+      };
+    case 4: // MEDIA_ERR_SRC_NOT_SUPPORTED
+      return {
+        code: 'MEDIA_ERR_SRC_NOT_SUPPORTED',
+        message: 'This video format or host response is not playable in this browser.',
+        retryable: false
+      };
+    default:
+      return {
+        code: 'UNKNOWN',
+        message: 'Unable to load this video right now.',
+        retryable: true
+      };
+  }
+}
+
+function getVideoStreamCandidates(videoId, { ignoreFailures = false, videoEl = null } = {}) {
   if (!videoId) return [];
+  const raw = resolveVideoSources(videoId, {
+    preferLowBandwidth: isPreferLowBandwidth(),
+    crossOriginIsolated: typeof window !== 'undefined' && Boolean(window.crossOriginIsolated)
+  });
+
+  const probeVideo =
+    videoEl || (typeof document !== 'undefined' ? document.createElement('video') : null);
+  const supportsHls = canPlayHlsNatively(probeVideo);
+
   const candidates = [];
   const seen = new Set();
 
-  const pushCandidate = (url, crossOrigin = null) => {
-    if (!url) return;
-    const key = `${url}::${crossOrigin || ''}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    candidates.push({ url, crossOrigin });
-  };
-
-  const primaryUrl = DRIVE_URLS.nativeVideo(videoId);
-  const fallbackUrl = DRIVE_URLS.nativeVideoFallback(videoId);
-
-  pushCandidate(primaryUrl, null);
-  if (MEDIA_HOST.mode === 'drive') {
-    pushCandidate(primaryUrl, 'anonymous');
-    pushCandidate(fallbackUrl, null);
+  for (const entry of raw) {
+    if (!entry?.url || seen.has(entry.url)) continue;
+    if (entry.source === 'hls' && !supportsHls) continue;
+    if (!ignoreFailures && isVideoUrlInCooldown(entry.url)) continue;
+    seen.add(entry.url);
+    candidates.push(entry);
   }
 
   return candidates;
@@ -582,12 +671,24 @@ function initHeroMedia(modalController) {
   const primaryScene = HERO_SCENES[0];
   let activeSceneIdx = 0;
   let loadTimer = null;
+  let retryTimer = null;
   let streamStarted = false;
 
   // Keep existing #hero-fallback-img src intact when in Drive mode to preserve critical preload
   attachImageFallback(fallbackImg, primaryScene.fallbackPhotoId);
   primaryVideo.removeAttribute('poster');
   primaryVideo.classList.remove('is-ready');
+
+  const clearHeroTimers = () => {
+    if (loadTimer) {
+      window.clearTimeout(loadTimer);
+      loadTimer = null;
+    }
+    if (retryTimer) {
+      window.clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  };
 
   const updatePlaybackUi = () => {
     if (!playbackBtn) return;
@@ -612,24 +713,30 @@ function initHeroMedia(modalController) {
     }
   }
 
-  const handleFailure = (videoEl) => {
-    if (loadTimer) {
-      window.clearTimeout(loadTimer);
-      loadTimer = null;
-    }
+  const detachVideoHandlers = (videoEl) => {
     videoEl.onloadedmetadata = null;
     videoEl.onprogress = null;
     videoEl.onloadeddata = null;
     videoEl.oncanplay = null;
     videoEl.onplaying = null;
+    videoEl.onwaiting = null;
+    videoEl.onstalled = null;
     videoEl.onerror = null;
+  };
+
+  const handleFailure = (videoEl) => {
+    clearHeroTimers();
+    detachVideoHandlers(videoEl);
     videoEl.classList.remove('is-ready');
     markManagedVideoReady(videoEl, false);
     videoEl.pause();
     videoEl.removeAttribute('src');
     videoEl.load();
-    if (playbackBtn && videoEl === primaryVideo) {
-      playbackBtn.hidden = true;
+    // Keep hero poster permanently visible; allow user to open modal or retry via Play Video
+    if (playbackBtn && videoEl === primaryVideo && !prefersReducedMotion()) {
+      userHeroPaused = true;
+      playbackBtn.hidden = false;
+      updatePlaybackUi();
     }
   };
 
@@ -646,14 +753,24 @@ function initHeroMedia(modalController) {
     });
   };
 
-  const attachHeroStream = (videoEl, scene) => {
+  const attachHeroStream = (videoEl, scene, { ignoreFailures = false } = {}) => {
     if (videoEl === primaryVideo) {
       streamStarted = true;
     }
-    const candidates = getVideoStreamCandidates(scene.videoId);
+    const candidates = getVideoStreamCandidates(scene.videoId, {
+      ignoreFailures,
+      videoEl
+    });
+    if (candidates.length === 0) {
+      handleFailure(videoEl);
+      return;
+    }
+
     let candidateIdx = 0;
+    let activeCandidate = null;
+    let attemptStartedAt = Date.now();
     let lastProgressAt = Date.now();
-    let graceGranted = false;
+    let transientRetriesUsed = 0;
 
     const noteProgress = () => {
       lastProgressAt = Date.now();
@@ -670,9 +787,9 @@ function initHeroMedia(modalController) {
     };
 
     const markReady = () => {
-      if (loadTimer) {
-        window.clearTimeout(loadTimer);
-        loadTimer = null;
+      clearHeroTimers();
+      if (activeCandidate?.url) {
+        failedVideoUrls.delete(activeCandidate.url);
       }
       if (prefersReducedMotion()) {
         videoEl.pause();
@@ -702,30 +819,28 @@ function initHeroMedia(modalController) {
           document.hidden ||
           document.body.classList.contains('is-modal-playing')
         ) {
-          scheduleStallCheck(delayMs);
+          scheduleStallCheck(VIDEO_PLAYBACK_CONFIG.heroProgressGraceMs);
           return;
         }
-        const idleForMs = Date.now() - lastProgressAt;
-        if (videoEl.readyState >= 1 && idleForMs < 2500 && !graceGranted) {
-          graceGranted = true;
-          scheduleStallCheck(3500);
+        const now = Date.now();
+        const idleForMs = now - lastProgressAt;
+        const totalMs = now - attemptStartedAt;
+        // Extend timeout while bytes or metadata are actively arriving, up to max ceiling
+        if (
+          totalMs < VIDEO_PLAYBACK_CONFIG.heroMaxLoadMs &&
+          idleForMs < VIDEO_PLAYBACK_CONFIG.heroProgressGraceMs
+        ) {
+          const remaining = VIDEO_PLAYBACK_CONFIG.heroMaxLoadMs - totalMs;
+          scheduleStallCheck(Math.min(VIDEO_PLAYBACK_CONFIG.heroProgressGraceMs, remaining));
           return;
         }
-        tryNextStream();
+        onCandidateFailed({ timedOut: true });
       }, delayMs);
     };
 
-    const tryNextStream = () => {
-      if (loadTimer) {
-        window.clearTimeout(loadTimer);
-        loadTimer = null;
-      }
-      if (candidateIdx >= candidates.length) {
-        handleFailure(videoEl);
-        return;
-      }
-      const candidate = candidates[candidateIdx++];
-      graceGranted = false;
+    const loadCandidate = (candidate) => {
+      activeCandidate = candidate;
+      attemptStartedAt = Date.now();
       lastProgressAt = Date.now();
       if (candidate.crossOrigin) {
         videoEl.crossOrigin = candidate.crossOrigin;
@@ -735,19 +850,67 @@ function initHeroMedia(modalController) {
 
       videoEl.muted = true;
       videoEl.defaultMuted = true;
-      videoEl.preload = 'metadata';
+      videoEl.preload = VIDEO_PLAYBACK_CONFIG.heroPreload;
       videoEl.src = candidate.url;
       videoEl.load();
 
-      scheduleStallCheck(4500);
+      scheduleStallCheck(VIDEO_PLAYBACK_CONFIG.heroInitialTimeoutMs);
+    };
+
+    const onCandidateFailed = ({ timedOut = false } = {}) => {
+      clearHeroTimers();
+      const errInfo = describeMediaError(videoEl, { timedOut });
+
+      if (
+        activeCandidate &&
+        errInfo.retryable &&
+        transientRetriesUsed < VIDEO_PLAYBACK_CONFIG.maxTransientRetries
+      ) {
+        transientRetriesUsed += 1;
+        retryTimer = window.setTimeout(() => {
+          if (videoEl === primaryVideo && (userHeroPaused || prefersReducedMotion())) return;
+          loadCandidate(activeCandidate);
+        }, VIDEO_PLAYBACK_CONFIG.retryDelayMs);
+        return;
+      }
+
+      if (activeCandidate?.url) {
+        recordVideoFailure(activeCandidate.url, errInfo.code);
+      }
+
+      transientRetriesUsed = 0;
+      if (candidateIdx >= candidates.length) {
+        handleFailure(videoEl);
+        return;
+      }
+      loadCandidate(candidates[candidateIdx++]);
+    };
+
+    const tryNextStream = () => {
+      if (candidateIdx >= candidates.length) {
+        handleFailure(videoEl);
+        return;
+      }
+      transientRetriesUsed = 0;
+      loadCandidate(candidates[candidateIdx++]);
     };
 
     videoEl.onloadedmetadata = onMetadataLoaded;
     videoEl.onprogress = noteProgress;
+    videoEl.onwaiting = () => {
+      if (videoEl.readyState < 2) {
+        scheduleStallCheck(VIDEO_PLAYBACK_CONFIG.heroProgressGraceMs);
+      }
+    };
+    videoEl.onstalled = () => {
+      if (videoEl.readyState < 2) {
+        scheduleStallCheck(VIDEO_PLAYBACK_CONFIG.heroProgressGraceMs);
+      }
+    };
     videoEl.onloadeddata = markReady;
     videoEl.oncanplay = markReady;
     videoEl.onplaying = markReady;
-    videoEl.onerror = tryNextStream;
+    videoEl.onerror = () => onCandidateFailed({ timedOut: false });
 
     tryNextStream();
 
@@ -834,6 +997,7 @@ function initHeroMedia(modalController) {
   }
 
   window.addEventListener('pagehide', () => {
+    clearHeroTimers();
     primaryVideo.pause();
     secondaryVideo?.pause();
   });
@@ -843,7 +1007,9 @@ function initHeroMedia(modalController) {
     userHeroPaused = !userHeroPaused;
     updatePlaybackUi();
     if (!userHeroPaused && !primaryVideo.getAttribute('src')) {
-      attachHeroStream(primaryVideo, primaryScene);
+      clearVideoFailures(primaryScene.videoId);
+      attachHeroStream(primaryVideo, primaryScene, { ignoreFailures: true });
+      return;
     }
     selectActiveInlineVideo();
   });
@@ -1020,17 +1186,40 @@ function createMediaModalController() {
   let currentItem = null;
   let streamCandidates = [];
   let streamIdx = 0;
+  let transientRetriesUsed = 0;
+  let stageSessionId = 0;
   let closeCleanupTimer = null;
   let videoTimeoutTimer = null;
+  let bufferingNoticeTimer = null;
+  let retryTimer = null;
+
+  const clearStageTimers = () => {
+    window.clearTimeout(videoTimeoutTimer);
+    window.clearTimeout(bufferingNoticeTimer);
+    window.clearTimeout(retryTimer);
+    videoTimeoutTimer = null;
+    bufferingNoticeTimer = null;
+    retryTimer = null;
+  };
 
   const teardownStageMedia = () => {
-    window.clearTimeout(videoTimeoutTimer);
-    videoTimeoutTimer = null;
+    stageSessionId += 1;
+    clearStageTimers();
 
     const existingVideo = stage.querySelector('video');
     if (existingVideo) {
+      existingVideo.onloadstart = null;
+      existingVideo.onloadedmetadata = null;
+      existingVideo.onprogress = null;
       existingVideo.onloadeddata = null;
       existingVideo.oncanplay = null;
+      existingVideo.oncanplaythrough = null;
+      existingVideo.onplaying = null;
+      existingVideo.onwaiting = null;
+      existingVideo.onstalled = null;
+      existingVideo.onpause = null;
+      existingVideo.onended = null;
+      existingVideo.onabort = null;
       existingVideo.onerror = null;
       existingVideo.pause();
       existingVideo.removeAttribute('src');
@@ -1038,7 +1227,7 @@ function createMediaModalController() {
     }
   };
 
-  const renderPosterFallback = () => {
+  const renderPosterFallback = (errorInfo = null) => {
     teardownStageMedia();
     stage.innerHTML = '';
     if (fullScreenBtn) fullScreenBtn.hidden = true;
@@ -1066,14 +1255,19 @@ function createMediaModalController() {
 
     const message = document.createElement('p');
     message.className = 'modal__fallback-text';
-    message.textContent = 'Video stream is currently unavailable on this connection.';
+    message.textContent =
+      errorInfo?.message || 'Unable to load this video right now. Please try again.';
 
     const retryBtn = document.createElement('button');
     retryBtn.type = 'button';
     retryBtn.className = 'btn btn--primary btn--sm';
     retryBtn.textContent = 'Retry Video';
     retryBtn.addEventListener('click', () => {
+      if (!currentItem) return;
+      clearVideoFailures(currentItem.videoId);
+      streamCandidates = getVideoStreamCandidates(currentItem.videoId, { ignoreFailures: true });
       streamIdx = 0;
+      transientRetriesUsed = 0;
       renderStage();
     });
 
@@ -1088,6 +1282,7 @@ function createMediaModalController() {
     if (!currentItem) return;
     teardownStageMedia();
     stage.innerHTML = '';
+    const session = stageSessionId;
 
     if (currentItem.type === 'photo') {
       if (fullScreenBtn) fullScreenBtn.hidden = true;
@@ -1108,7 +1303,15 @@ function createMediaModalController() {
     }
 
     if (streamIdx >= streamCandidates.length) {
-      renderPosterFallback();
+      const lastError =
+        streamCandidates.length === 0
+          ? {
+              code: 'NO_CANDIDATE',
+              message: 'This video could not be reached on your connection. Tap Retry to try again.',
+              retryable: true
+            }
+          : null;
+      renderPosterFallback(lastError);
       return;
     }
 
@@ -1127,42 +1330,225 @@ function createMediaModalController() {
     video.playsInline = true;
     video.disablePictureInPicture = true;
     video.setAttribute('controlsList', 'nodownload');
-    video.preload = 'auto';
+    video.preload = VIDEO_PLAYBACK_CONFIG.modalPreload;
     if (candidate.crossOrigin) {
       video.crossOrigin = candidate.crossOrigin;
     }
     video.poster = DRIVE_URLS.sizedImage(thumbId, Math.min(1200, thumbSpec.maxWidth || 1200));
-    video.src = candidate.url;
+
+    // Loading / buffering status pill (pointer-events: none so native controls remain usable)
+    const statusEl = document.createElement('div');
+    statusEl.className = 'modal__stage-status';
+    statusEl.setAttribute('role', 'status');
+    statusEl.setAttribute('aria-live', 'polite');
+
+    const spinner = document.createElement('span');
+    spinner.className = 'modal__spinner';
+    spinner.setAttribute('aria-hidden', 'true');
+
+    const statusText = document.createElement('span');
+    statusText.textContent = 'Loading video…';
+
+    statusEl.appendChild(spinner);
+    statusEl.appendChild(statusText);
+
+    // Shown ONLY when autoplay is blocked by browser policy (NotAllowedError) — never as an error
+    const playPrompt = document.createElement('button');
+    playPrompt.type = 'button';
+    playPrompt.className = 'btn btn--primary modal__play-prompt';
+    playPrompt.hidden = true;
+    playPrompt.textContent = 'Tap to Play';
+    playPrompt.setAttribute('aria-label', `Play ${currentItem.title}`);
+    playPrompt.addEventListener('click', () => {
+      playPrompt.hidden = true;
+      setStatusVisible(true, 'Starting playback…');
+      const resumePromise = video.play();
+      if (resumePromise && typeof resumePromise.catch === 'function') {
+        resumePromise.catch((err) => {
+          if (session !== stageSessionId || !modal.classList.contains('is-open')) return;
+          if (err?.name === 'NotAllowedError') {
+            setStatusVisible(false);
+            playPrompt.hidden = false;
+          } else if (err?.name !== 'AbortError') {
+            handleCandidateFailure({ timedOut: false });
+          }
+        });
+      }
+    });
+
+    const setStatusVisible = (visible, text = '') => {
+      if (text) statusText.textContent = text;
+      statusEl.hidden = !visible;
+    };
+
+    let attemptStartedAt = Date.now();
+    let lastProgressAt = Date.now();
+    let hasDecodedFrame = false;
+
+    const isStale = () => session !== stageSessionId || !modal.classList.contains('is-open');
+
+    const noteProgress = () => {
+      lastProgressAt = Date.now();
+    };
 
     const clearTimeoutGuard = () => {
       window.clearTimeout(videoTimeoutTimer);
       videoTimeoutTimer = null;
     };
 
-    const tryNextStream = () => {
-      clearTimeoutGuard();
-      if (!modal.classList.contains('is-open')) return;
-      streamIdx += 1;
-      renderStage();
+    const scheduleBufferingNotice = (text) => {
+      window.clearTimeout(bufferingNoticeTimer);
+      bufferingNoticeTimer = window.setTimeout(() => {
+        if (isStale() || !playPrompt.hidden) return;
+        if (video.readyState < 3 && !video.paused) {
+          setStatusVisible(true, text);
+        }
+      }, VIDEO_PLAYBACK_CONFIG.modalBufferingNoticeMs);
     };
 
-    video.onloadeddata = clearTimeoutGuard;
-    video.oncanplay = clearTimeoutGuard;
-    video.onerror = tryNextStream;
+    const scheduleStallTimeout = (delayMs) => {
+      clearTimeoutGuard();
+      videoTimeoutTimer = window.setTimeout(() => {
+        if (isStale() || hasDecodedFrame || video.readyState >= 2) return;
+        const now = Date.now();
+        const idleForMs = now - lastProgressAt;
+        const totalMs = now - attemptStartedAt;
+        // Never kill a video that is actively receiving bytes/progress, up to max ceiling
+        if (
+          totalMs < VIDEO_PLAYBACK_CONFIG.modalMaxLoadMs &&
+          idleForMs < VIDEO_PLAYBACK_CONFIG.modalProgressGraceMs
+        ) {
+          setStatusVisible(true, 'Still buffering on this connection…');
+          const remaining = VIDEO_PLAYBACK_CONFIG.modalMaxLoadMs - totalMs;
+          scheduleStallTimeout(Math.min(VIDEO_PLAYBACK_CONFIG.modalProgressGraceMs, remaining));
+          return;
+        }
+        handleCandidateFailure({ timedOut: true });
+      }, delayMs);
+    };
 
-    videoTimeoutTimer = window.setTimeout(() => {
-      if (video.readyState < 2) {
-        tryNextStream();
+    const handleCandidateFailure = ({ timedOut = false } = {}) => {
+      clearStageTimers();
+      if (isStale()) return;
+
+      const errorInfo = describeMediaError(video, { timedOut });
+
+      // Single smart retry for transient network / timeout failures (no infinite loops)
+      if (
+        errorInfo.retryable &&
+        transientRetriesUsed < VIDEO_PLAYBACK_CONFIG.maxTransientRetries
+      ) {
+        transientRetriesUsed += 1;
+        setStatusVisible(true, 'Connection interrupted — retrying…');
+        retryTimer = window.setTimeout(() => {
+          if (isStale()) return;
+          renderStage();
+        }, VIDEO_PLAYBACK_CONFIG.retryDelayMs);
+        return;
       }
-    }, 7000);
 
+      recordVideoFailure(candidate.url, errorInfo.code);
+      transientRetriesUsed = 0;
+
+      if (streamIdx + 1 < streamCandidates.length) {
+        streamIdx += 1;
+        renderStage();
+        return;
+      }
+
+      renderPosterFallback(errorInfo);
+    };
+
+    video.onloadstart = () => {
+      noteProgress();
+      if (!hasDecodedFrame) {
+        setStatusVisible(true, 'Loading video…');
+      }
+    };
+    video.onloadedmetadata = () => {
+      noteProgress();
+    };
+    video.onprogress = () => {
+      noteProgress();
+    };
+    video.onloadeddata = () => {
+      hasDecodedFrame = true;
+      clearTimeoutGuard();
+      failedVideoUrls.delete(candidate.url);
+    };
+    video.oncanplay = () => {
+      hasDecodedFrame = true;
+      clearTimeoutGuard();
+      window.clearTimeout(bufferingNoticeTimer);
+      bufferingNoticeTimer = null;
+      failedVideoUrls.delete(candidate.url);
+      setStatusVisible(false);
+    };
+    video.oncanplaythrough = () => {
+      hasDecodedFrame = true;
+      clearTimeoutGuard();
+      window.clearTimeout(bufferingNoticeTimer);
+      bufferingNoticeTimer = null;
+      setStatusVisible(false);
+    };
+    video.onplaying = () => {
+      hasDecodedFrame = true;
+      clearTimeoutGuard();
+      window.clearTimeout(bufferingNoticeTimer);
+      bufferingNoticeTimer = null;
+      failedVideoUrls.delete(candidate.url);
+      playPrompt.hidden = true;
+      setStatusVisible(false);
+    };
+    video.onwaiting = () => {
+      if (isStale()) return;
+      if (playPrompt.hidden) {
+        scheduleBufferingNotice('Buffering…');
+        if (!hasDecodedFrame) {
+          scheduleStallTimeout(VIDEO_PLAYBACK_CONFIG.modalProgressGraceMs);
+        }
+      }
+    };
+    video.onstalled = () => {
+      if (isStale()) return;
+      if (playPrompt.hidden) {
+        scheduleBufferingNotice('Waiting for connection…');
+        if (!hasDecodedFrame) {
+          scheduleStallTimeout(VIDEO_PLAYBACK_CONFIG.modalProgressGraceMs);
+        }
+      }
+    };
+    video.onpause = () => {
+      if (hasDecodedFrame) {
+        setStatusVisible(false);
+      }
+    };
+    video.onended = () => {
+      setStatusVisible(false);
+    };
+    video.onerror = () => handleCandidateFailure({ timedOut: false });
+
+    video.src = candidate.url;
     stage.appendChild(video);
+    stage.appendChild(statusEl);
+    stage.appendChild(playPrompt);
+
+    scheduleStallTimeout(VIDEO_PLAYBACK_CONFIG.modalInitialTimeoutMs);
 
     const playAttempt = video.play();
     if (playAttempt && typeof playAttempt.catch === 'function') {
-      playAttempt.catch(() => {
-        video.muted = true;
-        video.play().catch(() => {});
+      playAttempt.catch((err) => {
+        if (isStale()) return;
+        // AbortError happens normally during fast close or source swap
+        if (err?.name === 'AbortError') return;
+        // Autoplay restriction is NOT a stream failure — keep video + controls ready
+        if (err?.name === 'NotAllowedError') {
+          clearTimeoutGuard();
+          window.clearTimeout(bufferingNoticeTimer);
+          bufferingNoticeTimer = null;
+          setStatusVisible(false);
+          playPrompt.hidden = false;
+        }
       });
     }
   };
@@ -1183,6 +1569,7 @@ function createMediaModalController() {
     currentItem = null;
     streamCandidates = [];
     streamIdx = 0;
+    transientRetriesUsed = 0;
     selectActiveInlineVideo();
 
     window.clearTimeout(closeCleanupTimer);
@@ -1201,8 +1588,10 @@ function createMediaModalController() {
     window.clearTimeout(closeCleanupTimer);
     lastTrigger = triggerEl;
     currentItem = item;
-    streamCandidates = item.type === 'video' ? getVideoStreamCandidates(item.videoId) : [];
+    streamCandidates =
+      item.type === 'video' ? getVideoStreamCandidates(item.videoId, { ignoreFailures: true }) : [];
     streamIdx = 0;
+    transientRetriesUsed = 0;
 
     kicker.textContent = `${item.format} · ${item.subtitle}`;
     title.textContent = item.title;
